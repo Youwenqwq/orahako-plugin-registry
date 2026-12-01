@@ -6,7 +6,6 @@ import semver from "semver"
 import { inspectArchive, verifyArchive } from "./lib/artifacts.mjs"
 import {
   DIST_DIR,
-  DIST_INDEX,
   PLUGINS_DIR,
   buildIndex,
   serializeJson,
@@ -19,6 +18,7 @@ import {
   PLUGIN_ID_PATTERN,
   TRUST_LEVELS,
   expectedZipUrl,
+  isHttpsUrl,
   isNonEmptyString,
   isPlainObject,
   releaseArtifactPath,
@@ -29,7 +29,7 @@ const USAGE = `Usage: pnpm run ingest <path/to/plugin.zip> [options]
 
 Ingest a built API v1 plugin ZIP into the registry: copies the exact bytes to
 dist/plugins/<id>/<version>.zip, updates or creates plugins/<id>.json from the
-ZIP manifest, regenerates dist/plugins.json, and verifies the archive.
+ZIP manifest, and validates the registry index and archive.
 
 Options:
   --changelog <text>       Release note for this version
@@ -244,8 +244,19 @@ function updateExistingPluginMetadata(existing, manifest, release) {
     semver.rcompare(left.version, right.version)
   )
   const updated = { ...existing, versions }
-  if (isNonEmptyString(manifest.icon)) {
-    updated.icon = manifest.icon
+  if (versions[0].version === release.version) {
+    if (isNonEmptyString(manifest.name)) {
+      updated.name = manifest.name
+    }
+    if (isNonEmptyString(manifest.author)) {
+      updated.author = manifest.author
+    }
+    if (isNonEmptyString(manifest.homepage) && isHttpsUrl(manifest.homepage)) {
+      updated.homepage = manifest.homepage
+    }
+    if (isNonEmptyString(manifest.icon)) {
+      updated.icon = manifest.icon
+    }
   }
   return updated
 }
@@ -324,15 +335,13 @@ function main() {
 
   try {
     const index = buildIndex()
-    fs.mkdirSync(DIST_DIR, { recursive: true })
-    fs.writeFileSync(DIST_INDEX, serializeJson(index))
     console.log(
       `Ingested ${manifest.id}@${manifest.version} (${isNewPlugin ? "new plugin" : "new release"})`
     )
     console.log(`  artifact: dist/${artifactRelPath} (${size} bytes)`)
     console.log(`  sha256:   ${sha256}`)
     console.log(`  metadata: plugins/${manifest.id}.json`)
-    console.log(`  index:    dist/plugins.json (updatedAt ${index.updatedAt})`)
+    console.log(`  index:    validated (${index.plugins.length} plugins, updatedAt ${index.updatedAt})`)
   } catch (error) {
     // Roll back written files so invalid metadata never leaves a partial state.
     fs.rmSync(artifactDest, { force: true })

@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
 import path from "node:path"
-import { DIST_DIR } from "./lib/registry.mjs"
+import { DIST_DIR, buildIndex } from "./lib/registry.mjs"
 import { reportError } from "./lib/rules.mjs"
 
 const ROOT_DIR = path.resolve(DIST_DIR, "..")
@@ -33,6 +32,15 @@ function git(args) {
 function readJsonAtRef(ref, repoPath) {
   const raw = git(["show", `${ref}:${repoPath}`])
   return JSON.parse(raw)
+}
+
+function readPluginsAtRef(ref) {
+  const output = git(["ls-tree", "-r", "--name-only", ref, "plugins"])
+  if (!output) return []
+  return output
+    .split("\n")
+    .filter((filePath) => filePath.endsWith(".json"))
+    .map((filePath) => readJsonAtRef(ref, filePath))
 }
 
 function stableEqual(left, right) {
@@ -69,13 +77,13 @@ function main() {
     }
   }
 
-  // 2. Published release entries in dist/plugins.json cannot be mutated in place
+  // 2. Published release entries in plugins/*.json cannot be mutated in place
   //    (archiving an entire plugin moves its metadata to archived/ and is allowed).
-  const baseIndex = readJsonAtRef(mergeBase, "dist/plugins.json")
-  const headIndex = JSON.parse(readFileSync(path.join(ROOT_DIR, "dist/plugins.json"), "utf8"))
+  const basePlugins = readPluginsAtRef(mergeBase)
+  const headIndex = buildIndex()
   const headPlugins = new Map(headIndex.plugins.map((plugin) => [plugin.id, plugin]))
 
-  for (const basePlugin of baseIndex.plugins) {
+  for (const basePlugin of basePlugins) {
     const headPlugin = headPlugins.get(basePlugin.id)
     if (!headPlugin) continue
     const headVersions = new Map(headPlugin.versions.map((release) => [release.version, release]))

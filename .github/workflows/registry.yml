@@ -34,10 +34,8 @@ jobs:
       - name: Install pnpm dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Verify generated plugin index is committed
-        run: |
-          pnpm run generate
-          git diff --exit-code -- dist/plugins.json
+      - name: Generate plugin index
+        run: pnpm run generate
 
       - name: Validate committed artifacts
         run: pnpm run validate
@@ -54,12 +52,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  sync-index:
+  publish-index:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     concurrency:
-      group: edgeone-plugin-index
+      group: publish-plugin-index
       cancel-in-progress: false
     steps:
       - name: Checkout metadata
@@ -76,6 +76,31 @@ jobs:
 
       - name: Install pnpm dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate plugin index
+        run: pnpm run generate
+
+      - name: Publish mirror index to index branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REMOTE_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          TMP_DIR=$(mktemp -d)
+          if git ls-remote --exit-code --heads "$REMOTE_URL" index >/dev/null 2>&1; then
+            git clone --depth 1 --branch index "$REMOTE_URL" "$TMP_DIR"
+          else
+            git init -b index "$TMP_DIR"
+            git -C "$TMP_DIR" remote add origin "$REMOTE_URL"
+          fi
+          cp dist/plugins.json "$TMP_DIR/plugins.json"
+          git -C "$TMP_DIR" config user.name "github-actions[bot]"
+          git -C "$TMP_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$TMP_DIR" add plugins.json
+          if ! git -C "$TMP_DIR" diff --cached --quiet; then
+            git -C "$TMP_DIR" commit -m "chore: publish plugins.json (${GITHUB_SHA::7})"
+            git -C "$TMP_DIR" push origin index
+          fi
 
       - name: Publish compact index to EdgeOne KV
         env:

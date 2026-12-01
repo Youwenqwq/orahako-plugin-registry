@@ -18,7 +18,8 @@ export const PLATFORMS = ["web", "android"]
 export const FORM_FACTORS = ["desktop", "mobile"]
 export const DISTRIBUTION_BASE_URL =
   "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist"
-export const MARKET_INDEX_URL = `${DISTRIBUTION_BASE_URL}/plugins.json`
+export const MARKET_INDEX_URL =
+  "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json"
 
 export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*$/
 export const ISO_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/

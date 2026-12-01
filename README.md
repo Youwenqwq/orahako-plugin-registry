@@ -19,11 +19,10 @@ The committed `main` branch is the release channel:
 plugins/<plugin-id>.json             Curated display and release metadata
 archived/<plugin-id>.json             Hidden plugin metadata excluded from the index
 bundles.json                         Curated school bundles
-dist/plugins.json                    Generated schema-v1 public index
 dist/plugins/<id>/<version>.zip      Exact installable bytes
-scripts/generate.mjs                 Regenerate dist/plugins.json offline
+scripts/generate.mjs                 Generate gitignored dist/plugins.json offline
 scripts/sync-index.mjs               Publish a compact index to EdgeOne KV
-scripts/ingest.mjs                   Ingest a built ZIP and update metadata/index
+scripts/ingest.mjs                   Ingest a built ZIP and update metadata
 scripts/validate-artifacts.mjs       Validate every committed ZIP offline
 ```
 
@@ -31,7 +30,7 @@ Public URLs are:
 
 ```text
 index:  https://orahako.welain.com/api/plugins
-mirror: https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins.json
+mirror: https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json
 ZIP:    https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/<id>/<version>.zip
 ```
 
@@ -130,7 +129,7 @@ entry/style/icon presence, API version, plugin identity, size, and hash.
    The command inspects the archive, copies the exact bytes to
    `dist/plugins/<id>/<version>.zip`, creates or updates `plugins/<id>.json`
    with the matching `apiVersion`, `zipUrl`, `sha256`, `size`, `publishedAt`,
-   and manifest dependency fields, and regenerates `dist/plugins.json`. Pass
+   and manifest dependency fields, and validates the generated index. Pass
    `--dry-run` to preview changes without writing files.
 3. Run `pnpm run validate` and `pnpm run check:immutable`, then open a Pull
    Request targeting `main`.
@@ -162,10 +161,12 @@ its UTF-8 payload to 256 KiB, and never trims immutable releases or changelogs.
 
 ## CI
 
-`.github/workflows/registry.yml` installs dependencies, regenerates the index,
-fails if `dist/plugins.json` differs from the committed file, and validates all
-committed ZIPs offline. It also uploads the generated index as a workflow
-artifact for inspection. Pushes to `main` run a serialized sync job after
-validation. Configure the `REGISTRY_TOKEN` Actions secret with the same value
-as the EdgeOne function environment variable; this token is separate from the
-application release credential.
+`.github/workflows/registry.yml` installs dependencies, generates the index
+(not committed to `main` so concurrent plugin PRs never conflict), validates
+all committed ZIPs offline, and checks release immutability on PRs. It also
+uploads the generated index as a workflow artifact for inspection. Pushes to
+`main` run a serialized `publish-index` job after validation that publishes
+`plugins.json` to the `index` branch for GitHub Raw fallback and syncs the
+compact index to EdgeOne KV. Configure the `REGISTRY_TOKEN` Actions secret with
+the same value as the EdgeOne function environment variable; this token is
+separate from the application release credential.

@@ -115,7 +115,6 @@ jobs:
             ARGS+=(--platforms "$PLATFORMS")
           fi
           pnpm run ingest "${ARGS[@]}"
-          pnpm run generate
           pnpm run validate
 
       - name: Create Pull Request
