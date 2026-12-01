@@ -22,6 +22,7 @@ import {
   isPositiveInteger,
   isSafePackagePath,
   expectedZipUrl,
+  validateDeclaredHostList,
   validatePluginDependencies,
   validateServiceNameList,
 } from "./rules.mjs"
@@ -52,6 +53,7 @@ const RELEASE_FIELDS = new Set([
   "apiVersion",
   "minAppVersion",
   "nativeCapabilities",
+  "hosts",
   "inject",
   "provides",
   "requires",
@@ -320,6 +322,11 @@ function validateReleaseMetadata(raw, pluginId, where, issues) {
     }
   }
 
+  let hosts
+  if (raw.hosts !== undefined) {
+    hosts = validateDeclaredHostList(raw.hosts, where, issues)
+  }
+
   let inject
   if (raw.inject !== undefined) {
     inject = validateServiceNameList(raw.inject, "inject", where, issues)
@@ -428,6 +435,7 @@ function validateReleaseMetadata(raw, pluginId, where, issues) {
     apiVersion: PLUGIN_API_VERSION,
     ...(minAppVersion !== undefined ? { minAppVersion } : {}),
     ...(nativeCapabilities !== undefined ? { nativeCapabilities } : {}),
+    ...(hosts !== undefined ? { hosts } : {}),
     ...(inject !== undefined ? { inject } : {}),
     ...(provides !== undefined ? { provides } : {}),
     ...(requires !== undefined ? { requires } : {}),

@@ -155,6 +155,7 @@ function verifyManifest(manifest, plugin, release, files, label) {
   verifyMetadataList(manifest, release, "provides", label)
   verifyRequires(manifest, release, label)
   verifyMetadataList(manifest, release, "nativeCapabilities", label)
+  verifyMetadataList(manifest, release, "hosts", label)
 
   requireManifestFile(manifest, "entry", files, label)
 

@@ -83,6 +83,7 @@ Release fields:
 | `apiVersion` | Must be `1` |
 | `minAppVersion` | Optional minimum app SemVer |
 | `nativeCapabilities` | Optional unique versioned capability IDs |
+| `hosts` | Optional unique lowercase external hostnames |
 | `inject`, `provides` | Optional unique root service names |
 | `requires` | Optional plugin ID to SemVer range map |
 | `platforms` | Non-empty subset of `web` and `android` |
@@ -91,9 +92,9 @@ Release fields:
 | `publishedAt` | ISO-8601 UTC timestamp |
 | `changelog` | Optional non-empty release note |
 
-`inject`, `provides`, `requires`, and `nativeCapabilities` must match the ZIP
-manifest. The offline validator checks these fields as well as archive paths,
-entry/style/icon presence, API version, plugin identity, size, and hash.
+`inject`, `provides`, `requires`, `nativeCapabilities`, and `hosts` must match
+the ZIP manifest. The offline validator checks these fields as well as archive
+paths, entry/style/icon presence, API version, plugin identity, size, and hash.
 
 ## Adding or updating a plugin
 

@@ -12,6 +12,7 @@ const IMMUTABLE_RELEASE_FIELDS = [
   "platforms",
   "formFactors",
   "nativeCapabilities",
+  "hosts",
   "inject",
   "provides",
   "requires",

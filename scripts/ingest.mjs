@@ -136,6 +136,9 @@ function buildReleaseEntry(manifest, { sha256, size, platforms, publishedAt, cha
   if (Array.isArray(manifest.nativeCapabilities) && manifest.nativeCapabilities.length > 0) {
     release.nativeCapabilities = [...manifest.nativeCapabilities]
   }
+  if (Array.isArray(manifest.hosts) && manifest.hosts.length > 0) {
+    release.hosts = [...manifest.hosts]
+  }
   if (Array.isArray(manifest.inject) && manifest.inject.length > 0) {
     release.inject = [...manifest.inject]
   }

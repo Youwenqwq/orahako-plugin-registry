@@ -38,6 +38,8 @@ export function expectedZipUrl(pluginId, version) {
  * Mirrors the `id@version` references accepted by `lib/native/native-plugin.ts`.
  */
 export const NATIVE_CAPABILITY_PATTERN = /^[a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*@[1-9][0-9]*$/
+export const DECLARED_HOST_PATTERN =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/
 
 const MAX_PACKAGE_PATH_LENGTH = 255
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+$/
@@ -58,6 +60,48 @@ export function isPlainObject(value) {
 /** A capability reference is a dotted id followed by `@<positive integer>`. */
 export function isNativeCapabilityId(value) {
   return typeof value === "string" && NATIVE_CAPABILITY_PATTERN.test(value)
+}
+
+/** A declared host is a lowercase DNS hostname without scheme, port, or path. */
+export function isValidDeclaredHost(value) {
+  if (typeof value !== "string" || !value || value.length > 253 || !DECLARED_HOST_PATTERN.test(value)) {
+    return false
+  }
+  try {
+    const parsed = new URL(`https://${value}`)
+    return parsed.hostname === value && parsed.port === "" && parsed.pathname === "/"
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Validate an optional `hosts` list of declared external hostnames.
+ *
+ * Returns a copy of the list when every entry is a unique lowercase hostname;
+ * otherwise records issues and returns `undefined`.
+ */
+export function validateDeclaredHostList(value, where, issues) {
+  if (!Array.isArray(value) || value.length === 0) {
+    issues.push(`${where}: hosts must be a non-empty array when present`)
+    return undefined
+  }
+  const seen = new Set()
+  let valid = true
+  for (const host of value) {
+    if (!isValidDeclaredHost(host)) {
+      issues.push(
+        `${where}: hosts must contain lowercase hostnames without scheme, port, or path (got ${JSON.stringify(host)})`
+      )
+      valid = false
+    } else if (seen.has(host)) {
+      issues.push(`${where}: duplicate host "${host}"`)
+      valid = false
+    } else {
+      seen.add(host)
+    }
+  }
+  return valid ? [...value] : undefined
 }
 
 /**

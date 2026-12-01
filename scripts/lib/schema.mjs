@@ -16,6 +16,7 @@ import {
   isPositiveInteger,
   isSafePackagePath,
   expectedZipUrl,
+  validateDeclaredHostList,
   validatePluginDependencies,
   validateServiceNameList,
 } from "./rules.mjs"
@@ -37,6 +38,7 @@ const RELEASE_FIELDS = new Set([
   "apiVersion",
   "minAppVersion",
   "nativeCapabilities",
+  "hosts",
   "inject",
   "provides",
   "requires",
@@ -172,6 +174,9 @@ function validateRelease(release, where, pluginId, versions, issues) {
         `${where}: nativeCapabilities must be unique versioned capability ids such as native.geolocation@1`
       )
     }
+  }
+  if (release.hosts !== undefined) {
+    validateDeclaredHostList(release.hosts, where, issues)
   }
   if (release.inject !== undefined) {
     validateServiceNameList(release.inject, "inject", where, issues)
