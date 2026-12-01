@@ -13,6 +13,11 @@ on:
         description: "Direct HTTPS URL to the built plugin ZIP"
         required: true
         type: string
+      repository:
+        description: "Source GitHub repository slug (e.g. Youwenqwq/orahako-official-plugins)"
+        required: false
+        default: ""
+        type: string
       source_path:
         description: "Source directory in orahako-official-plugins (e.g. plugins/shell-win98)"
         required: false
@@ -99,12 +104,16 @@ jobs:
       - name: Ingest plugin into registry and validate
         env:
           ZIP_PATH: ${{ steps.download.outputs.zip_path }}
+          REPOSITORY: ${{ github.event.client_payload.repository || inputs.repository }}
           SOURCE_PATH: ${{ github.event.client_payload.source_path || inputs.source_path }}
           CHANGELOG: ${{ github.event.client_payload.changelog || inputs.changelog }}
           PLATFORMS: ${{ github.event.client_payload.platforms || inputs.platforms }}
         run: |
           set -euo pipefail
           ARGS=("$ZIP_PATH")
+          if [ -n "$REPOSITORY" ]; then
+            ARGS+=(--repository "$REPOSITORY")
+          fi
           if [ -n "$SOURCE_PATH" ]; then
             ARGS+=(--source-path "$SOURCE_PATH")
           fi
