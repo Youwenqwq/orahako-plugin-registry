@@ -3,7 +3,7 @@ import test from "node:test"
 import { buildIndex, validatePluginMetadata } from "../scripts/lib/registry.mjs"
 import {
   DEFAULT_TRUST_LEVEL,
-  OFFICIAL_REPOSITORY,
+  RESERVED_ID_OWNER,
   TRUST_LEVELS,
   expectedZipUrl,
 } from "../scripts/lib/rules.mjs"
@@ -65,7 +65,7 @@ function makeRawPlugin(overrides = {}) {
 test("constants expose unified trust levels and renamed repository", () => {
   assert.deepEqual(TRUST_LEVELS, ["verified", "unreviewed"])
   assert.equal(DEFAULT_TRUST_LEVEL, "verified")
-  assert.equal(OFFICIAL_REPOSITORY, "Youwenqwq/orahako-plugins")
+  assert.equal(RESERVED_ID_OWNER, "Youwenqwq/orahako-plugins")
 })
 
 test("validatePublicIndex accepts verified and unreviewed trust levels", () => {
@@ -187,7 +187,7 @@ test("validatePluginMetadata enforces repository provenance rules independently 
     reservedIssues
   )
   assert.ok(
-    reservedIssues.some((m) => m.includes(`reserved for ${OFFICIAL_REPOSITORY}`))
+    reservedIssues.some((m) => m.includes(`reserved for ${RESERVED_ID_OWNER}`))
   )
 
   const zipIssues = []
@@ -197,14 +197,14 @@ test("validatePluginMetadata enforces repository provenance rules independently 
       repository: "someone/external-repo",
       versions: [
         makeRelease("example.demo", "1.0.0", {
-          sourceZipUrl: "not-a-https-url",
+          sourceZipUrl: "https://github.com/someone/external-repo/releases/download/v1/demo.zip",
         }),
       ],
     }),
     "example.demo.json",
     zipIssues
   )
-  assert.ok(zipIssues.some((m) => m.includes("sourceZipUrl must be an absolute https URL")))
+  assert.ok(zipIssues.some((m) => m.includes('unknown field "sourceZipUrl"')))
 })
 
 test("buildIndex builds current repository plugins cleanly with verified trust", () => {

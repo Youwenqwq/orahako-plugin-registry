@@ -6,8 +6,8 @@ import {
   DEFAULT_TRUST_LEVEL,
   FORM_FACTORS,
   GITHUB_REPO_PATTERN,
-  OFFICIAL_ID_PREFIX,
-  OFFICIAL_REPOSITORY,
+  RESERVED_ID_OWNER,
+  RESERVED_ID_PREFIX,
   PLATFORMS,
   PLUGIN_API_VERSION,
   PLUGIN_ID_PATTERN,
@@ -69,7 +69,6 @@ const RELEASE_FIELDS = new Set([
   "publishedAt",
   "changelog",
   "sourceRef",
-  "sourceZipUrl",
 ])
 const BUNDLE_FIELDS = new Set(["id", "name", "schoolId", "pluginIds"])
 
@@ -140,7 +139,7 @@ function readJsonFile(file, label, issues) {
 
 /**
  * Load raw plugin metadata files (`plugins/*.json`) with internal provenance
- * fields (`repository`, `sourcePath`, `sourceRef`, `sourceZipUrl`) intact.
+ * fields (`repository`, `sourcePath`, `sourceRef`) intact.
  */
 export function loadRawPlugins() {
   const issues = []
@@ -233,13 +232,16 @@ export function validatePluginMetadata(raw, fileName, issues) {
   if (!isNonEmptyString(raw.repository) || !GITHUB_REPO_PATTERN.test(raw.repository)) {
     issues.push(`${where}: repository must be a GitHub "owner/repo" slug`)
   }
-  const isOfficialRepo = raw.repository === OFFICIAL_REPOSITORY
-  if (isNonEmptyString(id) && id.startsWith(OFFICIAL_ID_PREFIX) && !isOfficialRepo) {
-    issues.push(`${where}: "${OFFICIAL_ID_PREFIX}*" plugin IDs are reserved for ${OFFICIAL_REPOSITORY}`)
+  if (
+    isNonEmptyString(id) &&
+    id.startsWith(RESERVED_ID_PREFIX) &&
+    raw.repository !== RESERVED_ID_OWNER
+  ) {
+    issues.push(`${where}: "${RESERVED_ID_PREFIX}*" plugin IDs are reserved for ${RESERVED_ID_OWNER}`)
   }
 
   if (isNonEmptyString(raw.repository) && GITHUB_REPO_PATTERN.test(raw.repository)) {
-    if (!isOfficialRepo && !isHttpsUrl(raw.homepage)) {
+    if (!isHttpsUrl(raw.homepage)) {
       issues.push(`${where}: plugin must declare an absolute https homepage URL`)
     }
     if (raw.sourcePath !== undefined && !isSafePackagePath(raw.sourcePath)) {
@@ -429,9 +431,6 @@ function validateReleaseMetadata(raw, pluginId, repository, where, issues) {
     if (!isNonEmptyString(raw.sourceRef) || !SOURCE_REF_PATTERN.test(raw.sourceRef)) {
       issues.push(`${where}: sourceRef must be a valid git ref or commit SHA when present`)
     }
-  }
-  if (raw.sourceZipUrl !== undefined && !isHttpsUrl(raw.sourceZipUrl)) {
-    issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
   }
 
   let sha256

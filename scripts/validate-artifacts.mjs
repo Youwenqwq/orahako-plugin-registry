@@ -56,11 +56,6 @@ async function resolveBytesForValidation({ plugin, release, rawPlugin, rawReleas
     return { bytes: new Uint8Array(fs.readFileSync(localPath)), source: `local:dist/${releaseArtifactPath(plugin.id, release.version)}` }
   }
   if (isNew) {
-    if (rawRelease.sourceZipUrl !== undefined) {
-      throw new Error(
-        `${label}: new releases cannot use sourceZipUrl; provide repository + sourceRef for reproducible source builds`
-      )
-    }
     if (!rawRelease.sourceRef || !rawPlugin.repository) {
       throw new Error(
         `${label}: new releases must provide repository and sourceRef for reproducible source builds`

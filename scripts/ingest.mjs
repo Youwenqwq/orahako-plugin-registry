@@ -12,8 +12,6 @@ import {
 } from "./lib/registry.mjs"
 import {
   DEFAULT_TRUST_LEVEL,
-  OFFICIAL_ID_PREFIX,
-  OFFICIAL_REPOSITORY,
   PLATFORMS,
   PLUGIN_API_VERSION,
   PLUGIN_ID_PATTERN,
@@ -29,22 +27,21 @@ const USAGE = `Usage: pnpm run ingest <path/to/plugin.zip> [options]
 
 Ingest a built API v1 plugin ZIP into registry metadata without committing the
 binary ZIP to Git: updates or creates plugins/<id>.json with R2 zipUrl,
-provenance (sourceRef / sourceZipUrl), and validates the registry index and archive.
+source provenance (sourceRef), and validates the registry index and archive.
 
 Options:
   --source-ref <ref>       Pinned git commit SHA or tag in the plugin repository
-  --source-zip-url <url>   Direct HTTPS URL of the release ZIP (used by CI on merge)
   --changelog <text>       Release note for this version
   --platforms <a,b>        Comma-separated platforms (default: previous release or web,android)
   --published-at <iso>     ISO-8601 UTC timestamp (default: current UTC time)
   --trust <level>          verified | unreviewed (new plugin; default: verified)
-  --repository <owner/repo> GitHub repository slug (new plugin; inferred from homepage or official repo)
+  --repository <owner/repo> GitHub repository slug (new plugin; inferred from homepage)
   --name <text>            Display name (new plugin; default: manifest.name)
   --summary <text>         Short summary (new plugin; default: manifest.description)
   --author <text>          Author name (new plugin; default: manifest.author)
-  --homepage <url>         HTTPS homepage URL (required for external repos; default: manifest.homepage or repo URL)
+  --homepage <url>         HTTPS homepage URL (default: manifest.homepage or repo URL)
   --categories <a,b>       Comma-separated categories (new plugin; default: manifest.categories or kind)
-  --source-path <path>     Source path inside repository (required for Youwenqwq/orahako-plugins; optional otherwise)
+  --source-path <path>     Source path inside repository (optional)
   --order <int>            Positive display order (new plugin; default: max order + 1)
   --dry-run                Validate and print planned changes without writing any files
   -h, --help               Show this help message
@@ -57,7 +54,6 @@ function parseCli(argv) {
     allowPositionals: true,
     options: {
       "source-ref": { type: "string" },
-      "source-zip-url": { type: "string" },
       changelog: { type: "string" },
       platforms: { type: "string" },
       "published-at": { type: "string" },
@@ -131,7 +127,7 @@ function nextPluginOrder() {
 
 function buildReleaseEntry(
   manifest,
-  { sha256, size, platforms, publishedAt, changelog, sourceRef, sourceZipUrl }
+  { sha256, size, platforms, publishedAt, changelog, sourceRef }
 ) {
   const release = {
     version: manifest.version,
@@ -169,9 +165,6 @@ function buildReleaseEntry(
   if (isNonEmptyString(sourceRef)) {
     release.sourceRef = sourceRef
   }
-  if (isNonEmptyString(sourceZipUrl)) {
-    release.sourceZipUrl = sourceZipUrl
-  }
   return release
 }
 
@@ -195,9 +188,7 @@ function buildNewPluginMetadata(manifest, release, options) {
     throw new Error(`--trust must be one of ${TRUST_LEVELS.join(", ")}`)
   }
 
-  const repository =
-    inferredRepo ?? (manifest.id.startsWith(OFFICIAL_ID_PREFIX) ? OFFICIAL_REPOSITORY : undefined)
-  const isOfficialRepo = repository === OFFICIAL_REPOSITORY
+  const repository = inferredRepo
   const sourcePath = options["source-path"] ?? inferred.sourcePath
   const resolvedHomepage =
     isNonEmptyString(homepage) && isHttpsUrl(homepage)
@@ -226,9 +217,6 @@ function buildNewPluginMetadata(manifest, release, options) {
   }
   if (!isNonEmptyString(repository)) {
     missing.push("--repository <owner/repo>")
-  }
-  if (isOfficialRepo && !isNonEmptyString(sourcePath)) {
-    missing.push("--source-path (e.g. plugins/<dir>)")
   }
   if (missing.length > 0) {
     throw new Error(
@@ -323,7 +311,6 @@ function main() {
     publishedAt,
     changelog: options.changelog,
     sourceRef: options["source-ref"],
-    sourceZipUrl: options["source-zip-url"],
   })
 
   const nextMeta = isNewPlugin

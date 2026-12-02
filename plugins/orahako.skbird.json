@@ -41,8 +41,7 @@
       "sha256": "7d0d9d2556cba11c80775c76a4ff9b14bd0e887d3a840fa27f70b0cc02fecdf6",
       "size": 26071,
       "publishedAt": "2026-12-02T18:21:54Z",
-      "sourceRef": "orahako.skbird@1.1.2",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/orahako.skbird@1.1.2/orahako.skbird-1.1.2.zip"
+      "sourceRef": "orahako.skbird@1.1.2"
     },
     {
       "version": "1.1.1",

@@ -3,6 +3,7 @@
   "name": "图书馆座位预约",
   "summary": "燕山大学图书馆共享空间座位预约（平面图与列表双视图）、研讨间预约、我的预约管理（暂离/续座/签离/取消）、信用记录与首页总览卡片。",
   "author": "Orahako",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/ysu-library-seat",
   "categories": [
     "campus"
   ],
@@ -37,8 +38,7 @@
       "sha256": "a59acfc06a270a0c1607fbfe58848e244cde9f852dc399cd3fc5d4003f3ea8dc",
       "size": 33598,
       "publishedAt": "2026-12-02T18:21:37Z",
-      "sourceRef": "ysu.library-seat@1.0.2",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/ysu.library-seat@1.0.2/ysu.library-seat-1.0.2.zip"
+      "sourceRef": "ysu.library-seat@1.0.2"
     },
     {
       "version": "1.0.1",

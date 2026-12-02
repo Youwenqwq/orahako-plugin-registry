@@ -10,11 +10,11 @@ import semver from "semver"
 
 export const SCHEMA_VERSION = 1
 export const PLUGIN_API_VERSION = 1
-export const OFFICIAL_REPOSITORY = "Youwenqwq/orahako-plugins"
+export const RESERVED_ID_OWNER = "Youwenqwq/orahako-plugins"
 export const REGISTRY_REPOSITORY = "orahako-community/plugin-registry"
 export const TRUST_LEVELS = ["verified", "unreviewed"]
 export const DEFAULT_TRUST_LEVEL = "verified"
-export const OFFICIAL_ID_PREFIX = "orahako."
+export const RESERVED_ID_PREFIX = "orahako."
 export const GITHUB_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 export const SOURCE_REF_PATTERN = /^[A-Za-z0-9._/@+-]{1,128}$/
 export const PLATFORMS = ["web", "android"]
