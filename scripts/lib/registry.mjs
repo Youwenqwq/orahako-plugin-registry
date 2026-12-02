@@ -259,6 +259,7 @@ function validatePluginMetadata(raw, fileName, issues) {
     const validated = validateReleaseMetadata(
       release,
       id,
+      raw.trust,
       `${where}: versions[${index}]`,
       issues
     )
@@ -297,7 +298,7 @@ function validatePluginMetadata(raw, fileName, issues) {
   return { order: raw.order, plugin }
 }
 
-function validateReleaseMetadata(raw, pluginId, where, issues) {
+function validateReleaseMetadata(raw, pluginId, trust, where, issues) {
   const start = issues.length
   if (!isPlainObject(raw)) {
     issues.push(`${where}: release must be a JSON object`)
@@ -429,8 +430,17 @@ function validateReleaseMetadata(raw, pluginId, where, issues) {
       issues.push(`${where}: sourceRef must be a valid git ref or commit SHA when present`)
     }
   }
-  if (raw.sourceZipUrl !== undefined && !isHttpsUrl(raw.sourceZipUrl)) {
-    issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
+  if (raw.sourceZipUrl !== undefined) {
+    const officialReleasePrefix = `https://github.com/${OFFICIAL_REPOSITORY}/releases/download/`
+    if (!isHttpsUrl(raw.sourceZipUrl)) {
+      issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
+    } else if (trust === "community") {
+      issues.push(
+        `${where}: community plugins cannot use sourceZipUrl; provide sourceRef for reproducible source builds`
+      )
+    } else if (trust === "official" && !raw.sourceZipUrl.startsWith(officialReleasePrefix)) {
+      issues.push(`${where}: official plugin sourceZipUrl must start with ${officialReleasePrefix}`)
+    }
   }
 
   let sha256
