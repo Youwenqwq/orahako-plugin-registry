@@ -99,19 +99,6 @@ function main() {
       }
       for (const field of IMMUTABLE_RELEASE_FIELDS) {
         if (!stableEqual(baseRelease[field], headRelease[field])) {
-          // Allow the one-time migration of legacy GitHub Raw zipUrls to R2 while
-          // keeping sha256, size, and every other published release field immutable.
-          if (
-            field === "zipUrl" &&
-            typeof baseRelease.zipUrl === "string" &&
-            baseRelease.zipUrl.startsWith(
-              "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/"
-            ) &&
-            typeof headRelease.zipUrl === "string" &&
-            headRelease.zipUrl.startsWith("https://orahako-cdn.uwen.me/")
-          ) {
-            continue
-          }
           failures.push(
             `Published release ${label} mutated immutable field "${field}" (${JSON.stringify(baseRelease[field])} -> ${JSON.stringify(headRelease[field])})`
           )

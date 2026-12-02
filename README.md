@@ -144,27 +144,10 @@ Community plugins do **not** commit `.zip` binaries to Git. Instead:
 - `R2_BUCKET` — R2 bucket name (e.g. `orahako`; optional if embedded in `R2_ENDPOINT`)
 - `R2_ACCESS_KEY_ID` — Cloudflare R2 S3 API Access Key ID
 - `R2_SECRET_ACCESS_KEY` — Cloudflare R2 S3 API Secret Access Key
-   pnpm run ingest ../orahako-official-plugins/artifacts/<id>-<version>.zip \
-     --changelog "Release note"
-
-   # Adding a new plugin (overrides optional when present in manifest.json)
-   pnpm run ingest ../orahako-official-plugins/artifacts/<id>-<version>.zip \
-     --source-path plugins/<dir> \
-     --changelog "API v1 初始版本。"
-   ```
-
-   The command inspects the archive, copies the exact bytes to
-   `dist/plugins/<id>/<version>.zip`, creates or updates `plugins/<id>.json`
-   with the matching `apiVersion`, `zipUrl`, `sha256`, `size`, `publishedAt`,
-   and manifest dependency fields, and validates the generated index. Pass
-   `--dry-run` to preview changes without writing files.
-3. Run `pnpm run validate` and `pnpm run check:immutable`, then open a Pull
-   Request targeting `main`.
 
 A published `<id>@<version>` is immutable: never replace its ZIP or edit its
 URL, hash, size, `minAppVersion`, or publication timestamp. CI enforces
-immutability on every PR. Bump the plugin version and add a new path for
-changed code.
+immutability on every PR. Bump the plugin version for changed code.
 
 ## Commands
 
@@ -172,10 +155,13 @@ Requires Node.js 20+ and pnpm:
 
 ```bash
 pnpm install
-pnpm run ingest <path/to/plugin.zip> [--changelog "..."]  # ingest ZIP, update metadata & index
-pnpm run generate                                         # validate metadata and write dist/plugins.json
-pnpm run validate                                         # verify committed ZIPs without network access
-REGISTRY_TOKEN=... pnpm run sync:index                    # publish compact JSON to EdgeOne KV
+pnpm run ingest:source --repository owner/repo --ref <sha>  # build from pinned source & update metadata
+pnpm run ingest <path/to/plugin.zip> [--changelog "..."]    # ingest prebuilt ZIP into metadata (no binary committed)
+pnpm run generate                                           # validate metadata and write dist/plugins.json
+pnpm run validate                                           # verify release archives against metadata
+pnpm run check:immutable                                    # verify published releases remain immutable
+pnpm run publish:artifacts                                  # publish missing archives to GitHub Releases + R2
+REGISTRY_TOKEN=... pnpm run sync:index                      # publish compact JSON to EdgeOne KV
 ```
 
 Generation is deterministic: plugin files are read in file-name order, sorted
