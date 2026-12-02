@@ -34,9 +34,9 @@
         "android"
       ],
       "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.epay/1.0.1.zip",
-      "sha256": "5a0c7fd970da29ab5ece6903199f1baba9ba54fe1ce00710dfea4d8e5843e0f7",
+      "sha256": "1b088e964ef39413f0574d93d5891ed9ad393dea4ced3ae6f4d2126e8bab880a",
       "size": 24903,
-      "publishedAt": "2026-12-02T16:20:25Z",
+      "publishedAt": "2026-12-02T16:36:34Z",
       "changelog": "收录社区版燕大缴费查询插件 1.0.1。",
       "sourceRef": "v1.0.1"
     }

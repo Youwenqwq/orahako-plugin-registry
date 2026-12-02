@@ -33,9 +33,9 @@
         "android"
       ],
       "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.ecard/1.0.1.zip",
-      "sha256": "f8101d629574aec53d6817d5156d5ca3c46e4787b3b6f42498f856cb1682b496",
+      "sha256": "b5b2be89b707ac226a629e1eda03ce5115203f0bfc1569aa51c55640da77282c",
       "size": 22981,
-      "publishedAt": "2026-12-02T16:20:19Z",
+      "publishedAt": "2026-12-02T16:36:28Z",
       "changelog": "收录社区版燕大一卡通余额插件 1.0.1。",
       "sourceRef": "v1.0.1"
     }

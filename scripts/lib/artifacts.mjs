@@ -12,7 +12,9 @@ const MAX_MANIFEST_BYTES = 64 * 1024
  * Re-pack a ZIP archive deterministically (sorted entry paths, fixed epoch
  * mtime) so source builds produce reproducible SHA-256 digests across runs.
  */
-const CANONICAL_ZIP_MTIME = new Date(Date.UTC(1980, 0, 1, 0, 0, 0))
+// fflate encodes DOS ZIP timestamps using local date getters, so construct
+// 1980-01-01 00:00:00 in local time to produce identical bytes across timezones.
+const CANONICAL_ZIP_MTIME = new Date(1980, 0, 1, 0, 0, 0)
 
 export function canonicalizeArchive(bytes, label = "archive") {
   const files = extractArchive(bytes, label)
