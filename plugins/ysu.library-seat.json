@@ -6,9 +6,9 @@
   "categories": [
     "campus"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/ysu-library-seat",
-  "trust": "official",
+  "trust": "verified",
   "order": 9,
   "versions": [
     {
@@ -38,7 +38,7 @@
       "size": 33598,
       "publishedAt": "2026-12-02T18:21:37Z",
       "sourceRef": "ysu.library-seat@1.0.2",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/ysu.library-seat@1.0.2/ysu.library-seat-1.0.2.zip"
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/ysu.library-seat@1.0.2/ysu.library-seat-1.0.2.zip"
     },
     {
       "version": "1.0.1",

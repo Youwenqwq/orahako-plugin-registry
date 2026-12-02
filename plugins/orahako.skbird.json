@@ -3,13 +3,13 @@
   "name": "森空鸟",
   "summary": "热榜、帖子、消息与个人账户。",
   "author": "Orahako",
-  "homepage": "https://github.com/Youwenqwq/orahako-official-plugins/tree/main/plugins/skbird",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/skbird",
   "categories": [
     "toybox"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/skbird",
-  "trust": "official",
+  "trust": "verified",
   "order": 5,
   "versions": [
     {
@@ -42,7 +42,7 @@
       "size": 26071,
       "publishedAt": "2026-12-02T18:21:54Z",
       "sourceRef": "orahako.skbird@1.1.2",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/orahako.skbird@1.1.2/orahako.skbird-1.1.2.zip"
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/orahako.skbird@1.1.2/orahako.skbird-1.1.2.zip"
     },
     {
       "version": "1.1.1",

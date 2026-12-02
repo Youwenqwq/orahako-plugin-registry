@@ -3,6 +3,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import semver from "semver"
 import {
+  DEFAULT_TRUST_LEVEL,
   FORM_FACTORS,
   GITHUB_REPO_PATTERN,
   OFFICIAL_ID_PREFIX,
@@ -26,6 +27,7 @@ import {
   validateDeclaredHostList,
   validatePluginDependencies,
   validateServiceNameList,
+  validateWithdrawn,
 } from "./rules.mjs"
 import { validatePublicIndex } from "./schema.mjs"
 
@@ -46,6 +48,7 @@ const PLUGIN_FIELDS = new Set([
   "repository",
   "sourcePath",
   "trust",
+  "withdrawn",
   "order",
   "versions",
 ])
@@ -181,7 +184,7 @@ function loadPlugins(issues) {
   return plugins
 }
 
-function validatePluginMetadata(raw, fileName, issues) {
+export function validatePluginMetadata(raw, fileName, issues) {
   const where = `plugins/${fileName}`
   const start = issues.length
   if (!isPlainObject(raw)) {
@@ -217,31 +220,35 @@ function validatePluginMetadata(raw, fileName, issues) {
   } else if (raw.categories.some((category) => !isNonEmptyString(category))) {
     issues.push(`${where}: categories must contain non-empty strings`)
   }
-  const validTrust = TRUST_LEVELS.includes(raw.trust)
-  if (!validTrust) {
+  const trust = raw.trust ?? DEFAULT_TRUST_LEVEL
+  if (!TRUST_LEVELS.includes(trust)) {
     issues.push(`${where}: trust must be one of ${TRUST_LEVELS.join(", ")}`)
   }
-  if (isNonEmptyString(id) && id.startsWith(OFFICIAL_ID_PREFIX) && raw.trust !== "official") {
-    issues.push(`${where}: "${OFFICIAL_ID_PREFIX}*" plugin IDs are reserved for official plugins`)
+
+  let withdrawn
+  if (raw.withdrawn !== undefined) {
+    withdrawn = validateWithdrawn(raw.withdrawn, id, where, issues)
   }
 
-  if (raw.trust === "official") {
-    if (raw.repository !== OFFICIAL_REPOSITORY) {
-      issues.push(`${where}: official plugin repository must be "${OFFICIAL_REPOSITORY}"`)
-    }
+  if (!isNonEmptyString(raw.repository) || !GITHUB_REPO_PATTERN.test(raw.repository)) {
+    issues.push(`${where}: repository must be a GitHub "owner/repo" slug`)
+  }
+  const isOfficialRepo = raw.repository === OFFICIAL_REPOSITORY
+  if (isNonEmptyString(id) && id.startsWith(OFFICIAL_ID_PREFIX) && !isOfficialRepo) {
+    issues.push(`${where}: "${OFFICIAL_ID_PREFIX}*" plugin IDs are reserved for ${OFFICIAL_REPOSITORY}`)
+  }
+
+  if (isOfficialRepo) {
     if (
       !isNonEmptyString(raw.sourcePath) ||
       !isSafePackagePath(raw.sourcePath) ||
       !raw.sourcePath.startsWith("plugins/")
     ) {
-      issues.push(`${where}: official plugin sourcePath must be a safe path under plugins/`)
+      issues.push(`${where}: ${OFFICIAL_REPOSITORY} plugin sourcePath must be a safe path under plugins/`)
     }
-  } else if (raw.trust === "community") {
-    if (!isNonEmptyString(raw.repository) || !GITHUB_REPO_PATTERN.test(raw.repository)) {
-      issues.push(`${where}: community plugin repository must be a GitHub "owner/repo" slug`)
-    }
+  } else if (isNonEmptyString(raw.repository) && GITHUB_REPO_PATTERN.test(raw.repository)) {
     if (!isHttpsUrl(raw.homepage)) {
-      issues.push(`${where}: community plugin must declare an absolute https homepage URL`)
+      issues.push(`${where}: external repository plugin must declare an absolute https homepage URL`)
     }
     if (raw.sourcePath !== undefined && !isSafePackagePath(raw.sourcePath)) {
       issues.push(`${where}: sourcePath must be a safe package-relative path when present`)
@@ -259,7 +266,7 @@ function validatePluginMetadata(raw, fileName, issues) {
     const validated = validateReleaseMetadata(
       release,
       id,
-      raw.trust,
+      raw.repository,
       `${where}: versions[${index}]`,
       issues
     )
@@ -289,7 +296,8 @@ function validatePluginMetadata(raw, fileName, issues) {
     name: raw.name,
     summary: raw.summary,
     author: raw.author,
-    trust: raw.trust,
+    trust,
+    ...(withdrawn !== undefined ? { withdrawn } : {}),
     ...(raw.homepage !== undefined ? { homepage: raw.homepage } : {}),
     ...(raw.icon !== undefined ? { icon: raw.icon } : {}),
     categories: [...raw.categories],
@@ -298,7 +306,7 @@ function validatePluginMetadata(raw, fileName, issues) {
   return { order: raw.order, plugin }
 }
 
-function validateReleaseMetadata(raw, pluginId, trust, where, issues) {
+function validateReleaseMetadata(raw, pluginId, repository, where, issues) {
   const start = issues.length
   if (!isPlainObject(raw)) {
     issues.push(`${where}: release must be a JSON object`)
@@ -434,12 +442,12 @@ function validateReleaseMetadata(raw, pluginId, trust, where, issues) {
     const officialReleasePrefix = `https://github.com/${OFFICIAL_REPOSITORY}/releases/download/`
     if (!isHttpsUrl(raw.sourceZipUrl)) {
       issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
-    } else if (trust === "community") {
+    } else if (repository !== OFFICIAL_REPOSITORY) {
       issues.push(
-        `${where}: community plugins cannot use sourceZipUrl; provide sourceRef for reproducible source builds`
+        `${where}: external repository plugins cannot use sourceZipUrl; provide sourceRef for reproducible source builds`
       )
-    } else if (trust === "official" && !raw.sourceZipUrl.startsWith(officialReleasePrefix)) {
-      issues.push(`${where}: official plugin sourceZipUrl must start with ${officialReleasePrefix}`)
+    } else if (!raw.sourceZipUrl.startsWith(officialReleasePrefix)) {
+      issues.push(`${where}: ${OFFICIAL_REPOSITORY} sourceZipUrl must start with ${officialReleasePrefix}`)
     }
   }
 

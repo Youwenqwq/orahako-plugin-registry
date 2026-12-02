@@ -6,9 +6,9 @@
   "categories": [
     "campus"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/ysu-meter",
-  "trust": "official",
+  "trust": "verified",
   "order": 10,
   "versions": [
     {
@@ -34,7 +34,7 @@
       "size": 12076,
       "publishedAt": "2026-12-02T18:24:01Z",
       "sourceRef": "ysu.meter@1.1.0",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/ysu.meter@1.1.0/ysu.meter-1.1.0.zip"
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/ysu.meter@1.1.0/ysu.meter-1.1.0.zip"
     },
     {
       "version": "1.0.0",

@@ -11,6 +11,7 @@ import {
   serializeJson,
 } from "./lib/registry.mjs"
 import {
+  DEFAULT_TRUST_LEVEL,
   OFFICIAL_ID_PREFIX,
   OFFICIAL_REPOSITORY,
   PLATFORMS,
@@ -36,14 +37,14 @@ Options:
   --changelog <text>       Release note for this version
   --platforms <a,b>        Comma-separated platforms (default: previous release or web,android)
   --published-at <iso>     ISO-8601 UTC timestamp (default: current UTC time)
-  --trust <level>          official | community (new plugin; inferred from repository/id)
+  --trust <level>          verified | unreviewed (new plugin; default: verified)
   --repository <owner/repo> GitHub repository slug (new plugin; inferred from homepage or official repo)
   --name <text>            Display name (new plugin; default: manifest.name)
   --summary <text>         Short summary (new plugin; default: manifest.description)
   --author <text>          Author name (new plugin; default: manifest.author)
-  --homepage <url>         HTTPS homepage URL (required for community; default: manifest.homepage or repo URL)
+  --homepage <url>         HTTPS homepage URL (required for external repos; default: manifest.homepage or repo URL)
   --categories <a,b>       Comma-separated categories (new plugin; default: manifest.categories or kind)
-  --source-path <path>     Source path inside repository (required for official; optional for community)
+  --source-path <path>     Source path inside repository (required for Youwenqwq/orahako-plugins; optional otherwise)
   --order <int>            Positive display order (new plugin; default: max order + 1)
   --dry-run                Validate and print planned changes without writing any files
   -h, --help               Show this help message
@@ -188,19 +189,15 @@ function buildNewPluginMetadata(manifest, release, options) {
         : undefined
   const inferred = inferGitHubSource(homepage)
   const inferredRepo = options.repository ?? inferred.repository
-  const trust =
-    options.trust ??
-    (inferredRepo && inferredRepo !== OFFICIAL_REPOSITORY
-      ? "community"
-      : manifest.id.startsWith(OFFICIAL_ID_PREFIX) || inferredRepo === OFFICIAL_REPOSITORY
-        ? "official"
-        : "community")
+  const trust = options.trust ?? DEFAULT_TRUST_LEVEL
 
   if (!TRUST_LEVELS.includes(trust)) {
     throw new Error(`--trust must be one of ${TRUST_LEVELS.join(", ")}`)
   }
 
-  const repository = inferredRepo ?? (trust === "official" ? OFFICIAL_REPOSITORY : undefined)
+  const repository =
+    inferredRepo ?? (manifest.id.startsWith(OFFICIAL_ID_PREFIX) ? OFFICIAL_REPOSITORY : undefined)
+  const isOfficialRepo = repository === OFFICIAL_REPOSITORY
   const sourcePath = options["source-path"] ?? inferred.sourcePath
   const resolvedHomepage =
     isNonEmptyString(homepage) && isHttpsUrl(homepage)
@@ -230,7 +227,7 @@ function buildNewPluginMetadata(manifest, release, options) {
   if (!isNonEmptyString(repository)) {
     missing.push("--repository <owner/repo>")
   }
-  if (trust === "official" && !isNonEmptyString(sourcePath)) {
+  if (isOfficialRepo && !isNonEmptyString(sourcePath)) {
     missing.push("--source-path (e.g. plugins/<dir>)")
   }
   if (missing.length > 0) {

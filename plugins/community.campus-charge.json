@@ -3,13 +3,13 @@
   "name": "校园充电",
   "summary": "仅限东区：个人 Token 直连查询东区 A01–A20 充电桩空闲端口，支持常用收藏、本地端口备注与完整 Token 获取引导。",
   "author": "Orahako Community",
-  "homepage": "https://github.com/Youwenqwq/orahako-official-plugins/tree/main/plugins/campus-charge",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/campus-charge",
   "categories": [
     "campus"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/campus-charge",
-  "trust": "official",
+  "trust": "verified",
   "order": 7,
   "versions": [
     {

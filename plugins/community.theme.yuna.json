@@ -3,13 +3,13 @@
   "name": "YUNA 四皮肤主题",
   "summary": "102 编辑海报、明日方舟工程终端、红魔馆典雅档案与红魔馆 2.0 哥特礼堂；遵循 YUNA 移动端规范，均支持浅色、深色与跟随系统。",
   "author": "QS-Ling",
-  "homepage": "https://github.com/Youwenqwq/orahako-official-plugins/tree/main/plugins/theme-yuna",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/theme-yuna",
   "categories": [
     "theme"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/theme-yuna",
-  "trust": "official",
+  "trust": "verified",
   "order": 1,
   "versions": [
     {

@@ -22,6 +22,7 @@ Options:
   --changelog <text>         Release note for this version
   --platforms <a,b>          Comma-separated platforms (web,android)
   --homepage <url>           HTTPS homepage URL (defaults to repository URL)
+  --trust <level>            verified | unreviewed (new plugin; default: verified)
   --categories <a,b>         Comma-separated categories (new plugin)
   --dry-run                  Validate without writing plugins/<id>.json
   -h, --help                 Show this help message
@@ -38,6 +39,7 @@ function main() {
       changelog: { type: "string" },
       platforms: { type: "string" },
       homepage: { type: "string" },
+      trust: { type: "string" },
       author: { type: "string" },
       categories: { type: "string" },
       "dry-run": { type: "boolean", default: false },
@@ -76,6 +78,7 @@ function main() {
     if (values.changelog) args.push("--changelog", values.changelog)
     if (values.platforms) args.push("--platforms", values.platforms)
     if (values.homepage) args.push("--homepage", values.homepage)
+    if (values.trust) args.push("--trust", values.trust)
     if (values.author) args.push("--author", values.author)
     if (values.categories) args.push("--categories", values.categories)
     if (values["dry-run"]) args.push("--dry-run")

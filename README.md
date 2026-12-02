@@ -8,7 +8,7 @@ ZIP archives to **GitHub Immutable Releases** and **Cloudflare R2**
 compact index to EdgeOne KV. Binary `.zip` files are never committed to `main`.
 
 Plugin source and build automation live in
-[`Youwenqwq/orahako-official-plugins`](https://github.com/Youwenqwq/orahako-official-plugins).
+[`Youwenqwq/orahako-plugins`](https://github.com/Youwenqwq/orahako-plugins).
 This registry must be publicly readable for anonymous marketplace access. The
 source repository should also be public if its `homepage` links are exposed in
 the marketplace.
@@ -33,9 +33,9 @@ Public URLs are:
 
 ```text
 index:    https://orahako.welain.com/api/plugins
-mirror:   https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json
+mirror:   https://raw.githubusercontent.com/orahako-community/plugin-registry/index/plugins.json
 ZIP (R2): https://orahako-cdn.uwen.me/plugins/<id>/<version>.zip
-Archive:  https://github.com/Youwenqwq/orahako-plugin-registry/releases/download/<id>@<version>/<id>-<version>.zip
+Archive:  https://github.com/orahako-community/plugin-registry/releases/download/<id>@<version>/<id>-<version>.zip
 ```
 
 `zipUrl` points to Cloudflare R2 (served with `Access-Control-Allow-Origin: *`
@@ -54,15 +54,21 @@ not compatibility targets.
 
 Every `plugins/<id>.json` contains public display data, release entries, and
 registry-internal bookkeeping. The generator strips `repository`, `sourcePath`,
-and `order` from the public index while keeping `trust` (`official` or
-`community`) so clients can distinguish official and community plugins.
+and `order` from the public index while keeping `trust` (`"verified"` or
+`"unreviewed"`, defaulting to `"verified"`) and optional `withdrawn` metadata.
 
 Trust & repository rules:
-- `trust: "official"` plugins must live in `Youwenqwq/orahako-official-plugins`
-  with a `sourcePath` under `plugins/`. The `orahako.*` ID prefix is reserved
-  exclusively for `official` plugins.
-- `trust: "community"` plugins live in their author's own GitHub repository
-  (`owner/repo`) and **must** declare an HTTPS `homepage`; `sourcePath` is optional.
+- `trust` is either `"verified"` (default for reviewed registry entries) or
+  `"unreviewed"`.
+- Plugins hosted in `Youwenqwq/orahako-plugins` must declare a `sourcePath`
+  under `plugins/`. The `orahako.*` ID prefix is reserved exclusively for
+  `Youwenqwq/orahako-plugins`.
+- Plugins hosted in an external GitHub repository (`owner/repo`) **must**
+  declare an HTTPS `homepage`; `sourcePath` is optional and releases must use
+  `sourceRef` for reproducible source builds.
+- Optional `withdrawn` marks a plugin as soft-withdrawn without breaking
+  installed clients: `{ "reason": "<non-empty>", "replacedBy"?: "<plugin-id>" }`
+  (`replacedBy` must be a valid plugin ID different from the plugin's own `id`).
 
 Public plugin fields:
 
@@ -70,7 +76,8 @@ Public plugin fields:
 | --- | --- |
 | `id` | Lowercase DNS-like plugin ID; matches the file name |
 | `name`, `summary`, `author` | Non-empty marketplace display strings |
-| `trust` | `"official"` or `"community"` |
+| `trust` | `"verified"` or `"unreviewed"` (default `"verified"`) |
+| `withdrawn` | Optional soft-withdrawal `{ reason, replacedBy? }` |
 | `homepage` | Optional absolute HTTPS URL |
 | `icon` | Optional safe package-relative path |
 | `categories` | Non-empty string array |
@@ -102,9 +109,9 @@ paths, entry/style/icon presence, API version, plugin identity, size, and hash.
 > **Direct pushes to `main` are prohibited.** All plugin additions and updates
 > must go through a Pull Request validated by CI.
 
-### Official & collaborator plugins (`orahako-official-plugins`)
+### First-party & collaborator plugins (`orahako-plugins`)
 
-1. Bump the plugin version in `Youwenqwq/orahako-official-plugins` and push a
+1. Bump the plugin version in `Youwenqwq/orahako-plugins` and push a
    matching tag `<plugin-id>@<version>`.
 2. `release-plugin.yml` tests, packs, publishes a GitHub Release, and dispatches
    `ingest-plugin.yml` here to open a reviewed Pull Request automatically.
@@ -137,7 +144,7 @@ Community plugins do **not** commit `.zip` binaries to Git. Instead:
    ZIP to GitHub Immutable Releases + Cloudflare R2 and syncs the index to
    EdgeOne KV.
 
-#### Required GitHub Actions Secrets (`orahako-plugin-registry`)
+#### Required GitHub Actions Secrets (`orahako-community/plugin-registry`)
 
 - `REGISTRY_TOKEN` — Bearer token for EdgeOne `PUT /api/plugins`
 - `R2_ENDPOINT` — e.g. `https://<account-id>.r2.cloudflarestorage.com` (or with `/<bucket>`)
@@ -155,6 +162,7 @@ Requires Node.js 20+ and pnpm:
 
 ```bash
 pnpm install
+pnpm run test                                               # run registry schema and metadata unit tests
 pnpm run ingest:source --repository owner/repo --ref <sha>  # build from pinned source & update metadata
 pnpm run ingest <path/to/plugin.zip> [--changelog "..."]    # ingest prebuilt ZIP into metadata (no binary committed)
 pnpm run generate                                           # validate metadata and write dist/plugins.json

@@ -3,13 +3,13 @@
   "name": "明日方舟 × 新粗野主义",
   "summary": "罗德岛终端视觉体系：石墨画布、2px 墨边、零圆角、硬偏移阴影、工程网格与青色信号。",
   "author": "heshuoshuo0512",
-  "homepage": "https://github.com/Youwenqwq/orahako-official-plugins/tree/main/plugins/theme-arknights",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/theme-arknights",
   "categories": [
     "theme"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/theme-arknights",
-  "trust": "official",
+  "trust": "verified",
   "order": 2,
   "versions": [
     {

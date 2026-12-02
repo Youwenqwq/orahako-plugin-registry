@@ -3,13 +3,13 @@
   "name": "Windows 98 桌面",
   "summary": "经典 Windows 98 风格多窗口 Web 桌面环境，支持自由拖拽、八向缩放、平铺与层叠、开始菜单、任务栏、内置资源管理器与显示属性（壁纸与配色方案）。",
   "author": "Youwenqwq",
-  "homepage": "https://github.com/Youwenqwq/orahako-official-plugins/tree/main/plugins/shell-win98",
+  "homepage": "https://github.com/Youwenqwq/orahako-plugins/tree/main/plugins/shell-win98",
   "categories": [
     "appearance"
   ],
-  "repository": "Youwenqwq/orahako-official-plugins",
+  "repository": "Youwenqwq/orahako-plugins",
   "sourcePath": "plugins/shell-win98",
-  "trust": "official",
+  "trust": "verified",
   "order": 6,
   "versions": [
     {
@@ -36,7 +36,7 @@
       "size": 42040,
       "publishedAt": "2026-12-02T18:24:07Z",
       "sourceRef": "orahako.shell.win98@1.0.2",
-      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/orahako.shell.win98@1.0.2/orahako.shell.win98-1.0.2.zip"
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-plugins/releases/download/orahako.shell.win98@1.0.2/orahako.shell.win98-1.0.2.zip"
     },
     {
       "version": "1.0.1",

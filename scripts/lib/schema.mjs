@@ -19,6 +19,7 @@ import {
   validateDeclaredHostList,
   validatePluginDependencies,
   validateServiceNameList,
+  validateWithdrawn,
 } from "./rules.mjs"
 
 const INDEX_FIELDS = new Set(["schemaVersion", "updatedAt", "plugins", "bundles"])
@@ -28,6 +29,7 @@ const PLUGIN_FIELDS = new Set([
   "summary",
   "author",
   "trust",
+  "withdrawn",
   "homepage",
   "icon",
   "categories",
@@ -55,7 +57,7 @@ const BUNDLE_FIELDS = new Set(["id", "name", "schoolId", "pluginIds"])
 /**
  * Validate a marketplace index against schemaVersion 1 of the public contract.
  *
- * Internal registry fields (`repository`, `sourcePath`, `trust`, `order`) are
+ * Internal registry fields (`repository`, `sourcePath`, `order`) are
  * rejected because the published index must only contain display and release
  * data understood by the client.
  */
@@ -115,6 +117,9 @@ function validatePlugin(plugin, where, ids, issues) {
   }
   if (!TRUST_LEVELS.includes(plugin.trust)) {
     issues.push(`${label}: trust must be one of ${TRUST_LEVELS.join(", ")}`)
+  }
+  if (plugin.withdrawn !== undefined) {
+    validateWithdrawn(plugin.withdrawn, plugin.id, label, issues)
   }
   if (plugin.homepage !== undefined && !isHttpsUrl(plugin.homepage)) {
     issues.push(`${label}: homepage must be an absolute https URL`)

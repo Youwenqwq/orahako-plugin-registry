@@ -10,6 +10,7 @@
   },
   "packageManager": "pnpm@12.14.0",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "generate": "node scripts/generate.mjs",
     "sync:index": "node scripts/sync-index.mjs",
     "ingest": "node scripts/ingest.mjs",

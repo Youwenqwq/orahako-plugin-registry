@@ -10,9 +10,10 @@ import semver from "semver"
 
 export const SCHEMA_VERSION = 1
 export const PLUGIN_API_VERSION = 1
-export const OFFICIAL_REPOSITORY = "Youwenqwq/orahako-official-plugins"
-export const REGISTRY_REPOSITORY = "Youwenqwq/orahako-plugin-registry"
-export const TRUST_LEVELS = ["official", "community"]
+export const OFFICIAL_REPOSITORY = "Youwenqwq/orahako-plugins"
+export const REGISTRY_REPOSITORY = "orahako-community/plugin-registry"
+export const TRUST_LEVELS = ["verified", "unreviewed"]
+export const DEFAULT_TRUST_LEVEL = "verified"
 export const OFFICIAL_ID_PREFIX = "orahako."
 export const GITHUB_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 export const SOURCE_REF_PATTERN = /^[A-Za-z0-9._/@+-]{1,128}$/
@@ -23,7 +24,7 @@ export const DISTRIBUTION_BASE_URL = (
 ).replace(/\/+$/, "")
 export const GITHUB_RELEASE_BASE_URL = `https://github.com/${REGISTRY_REPOSITORY}/releases/download`
 export const MARKET_INDEX_URL =
-  "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json"
+  "https://raw.githubusercontent.com/orahako-community/plugin-registry/index/plugins.json"
 
 export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*$/
 export const ISO_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
@@ -176,6 +177,47 @@ export function validatePluginDependencies(value, pluginId, where, issues) {
     }
   }
   return valid ? { ...value } : undefined
+}
+
+const WITHDRAWN_FIELDS = new Set(["reason", "replacedBy"])
+
+/**
+ * Validate an optional `withdrawn` soft-withdrawal object on a plugin entry.
+ *
+ * Returns a normalized copy when `reason` is a non-empty string and optional
+ * `replacedBy` is a valid plugin ID different from `pluginId`; otherwise
+ * records issues and returns `undefined`.
+ */
+export function validateWithdrawn(value, pluginId, where, issues) {
+  if (!isPlainObject(value)) {
+    issues.push(`${where}: withdrawn must be an object when present`)
+    return undefined
+  }
+  let valid = true
+  for (const key of Object.keys(value)) {
+    if (!WITHDRAWN_FIELDS.has(key)) {
+      issues.push(`${where}: withdrawn has unknown field "${key}"`)
+      valid = false
+    }
+  }
+  if (!isNonEmptyString(value.reason)) {
+    issues.push(`${where}: withdrawn.reason must be a non-empty string`)
+    valid = false
+  }
+  if (value.replacedBy !== undefined) {
+    if (!isNonEmptyString(value.replacedBy) || !PLUGIN_ID_PATTERN.test(value.replacedBy)) {
+      issues.push(`${where}: withdrawn.replacedBy must be a valid plugin id when present`)
+      valid = false
+    } else if (isNonEmptyString(pluginId) && value.replacedBy === pluginId) {
+      issues.push(`${where}: withdrawn.replacedBy must not reference itself`)
+      valid = false
+    }
+  }
+  if (!valid) return undefined
+  return {
+    reason: value.reason,
+    ...(value.replacedBy !== undefined ? { replacedBy: value.replacedBy } : {}),
+  }
 }
 
 export function isNonEmptyString(value) {
