@@ -1,37 +1,25 @@
 name: Ingest Plugin Release
 
-# Triggered automatically by Youwenqwq/orahako-plugins on tag release,
-# or manually via workflow_dispatch (supporting both prebuilt zip_url and
-# declarative source builds via repository + source_ref).
-# Opens a reviewed metadata-only PR (no binary ZIP committed to Git).
+# Triggered via `repository_dispatch` (`plugin-release`) from maintainer repos
+# or manually via `workflow_dispatch`.
+# Always builds deterministic archives directly from pinned GitHub source refs
+# and opens a metadata-only PR (no binary ZIP committed to Git).
 on:
   repository_dispatch:
     types:
       - plugin-release
   workflow_dispatch:
     inputs:
-      zip_url:
-        description: "Direct HTTPS URL to a built plugin ZIP (omit when building from source_ref)"
-        required: false
-        default: ""
-        type: string
       repository:
         description: "Source GitHub repository slug (e.g. owner/repo)"
-        required: false
-        default: ""
+        required: true
         type: string
       source_ref:
-        description: "Pinned git commit SHA or tag in repository (required when zip_url is omitted)"
-        required: false
-        default: ""
+        description: "Pinned git commit SHA or tag in repository"
+        required: true
         type: string
       source_path:
         description: "Source directory inside repository (e.g. plugins/my-plugin)"
-        required: false
-        default: ""
-        type: string
-      sha256:
-        description: "Expected SHA-256 hex digest (optional for manual runs)"
         required: false
         default: ""
         type: string
@@ -56,12 +44,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: ingest-${{ github.event.client_payload.tag || inputs.zip_url || inputs.source_ref }}
+  group: ingest-${{ github.event.client_payload.tag || inputs.source_ref }}
   cancel-in-progress: false
 
 jobs:
   ingest:
-    name: Prepare metadata PR
+    name: Build from source and prepare metadata PR
     runs-on: ubuntu-latest
     steps:
       - name: Checkout registry
@@ -79,48 +67,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Prepare release metadata (prebuilt ZIP or source build)
+      - name: Build release from source and update metadata
         id: prepare
         env:
-          ZIP_URL: ${{ github.event.client_payload.zip_url || inputs.zip_url }}
-          EXPECTED_SHA256: ${{ github.event.client_payload.sha256 || inputs.sha256 }}
           REPOSITORY: ${{ github.event.client_payload.repository || inputs.repository }}
-          SOURCE_REF: ${{ github.event.client_payload.tag || inputs.source_ref }}
+          SOURCE_REF: ${{ github.event.client_payload.tag || github.event.client_payload.source_ref || inputs.source_ref }}
           SOURCE_PATH: ${{ github.event.client_payload.source_path || inputs.source_path }}
           CHANGELOG: ${{ github.event.client_payload.changelog || inputs.changelog }}
           PLATFORMS: ${{ github.event.client_payload.platforms || inputs.platforms }}
           HOMEPAGE: ${{ inputs.homepage }}
         run: |
           set -euo pipefail
-          if [ -n "$ZIP_URL" ]; then
-            TMP_ZIP="/tmp/plugin-release.zip"
-            curl -fsSL --retry 3 --retry-delay 2 "$ZIP_URL" -o "$TMP_ZIP"
-            ACTUAL_SHA256=$(sha256sum "$TMP_ZIP" | awk '{print $1}')
-            SIZE=$(wc -c < "$TMP_ZIP" | tr -d ' ')
-            if [ -n "$EXPECTED_SHA256" ] && [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
-              echo "::error::SHA-256 mismatch: expected ${EXPECTED_SHA256}, got ${ACTUAL_SHA256}"
-              exit 1
-            fi
-            ARGS=("$TMP_ZIP" --source-zip-url "$ZIP_URL")
-            [ -n "$REPOSITORY" ] && ARGS+=(--repository "$REPOSITORY")
-            [ -n "$SOURCE_REF" ] && ARGS+=(--source-ref "$SOURCE_REF")
-            [ -n "$SOURCE_PATH" ] && ARGS+=(--source-path "$SOURCE_PATH")
-            [ -n "$CHANGELOG" ] && ARGS+=(--changelog "$CHANGELOG")
-            [ -n "$PLATFORMS" ] && ARGS+=(--platforms "$PLATFORMS")
-            [ -n "$HOMEPAGE" ] && ARGS+=(--homepage "$HOMEPAGE")
-            pnpm run ingest "${ARGS[@]}"
-          else
-            if [ -z "$REPOSITORY" ] || [ -z "$SOURCE_REF" ]; then
-              echo "::error::Either zip_url or (repository + source_ref) must be provided"
-              exit 1
-            fi
-            ARGS=(--repository "$REPOSITORY" --ref "$SOURCE_REF")
-            [ -n "$SOURCE_PATH" ] && ARGS+=(--source-path "$SOURCE_PATH")
-            [ -n "$CHANGELOG" ] && ARGS+=(--changelog "$CHANGELOG")
-            [ -n "$PLATFORMS" ] && ARGS+=(--platforms "$PLATFORMS")
-            [ -n "$HOMEPAGE" ] && ARGS+=(--homepage "$HOMEPAGE")
-            pnpm run ingest:source "${ARGS[@]}"
+          if [ -z "$REPOSITORY" ] || [ -z "$SOURCE_REF" ]; then
+            echo "::error::Both repository and source_ref (or tag) must be provided"
+            exit 1
           fi
+          ARGS=(--repository "$REPOSITORY" --ref "$SOURCE_REF")
+          [ -n "$SOURCE_PATH" ] && ARGS+=(--source-path "$SOURCE_PATH")
+          [ -n "$CHANGELOG" ] && ARGS+=(--changelog "$CHANGELOG")
+          [ -n "$PLATFORMS" ] && ARGS+=(--platforms "$PLATFORMS")
+          [ -n "$HOMEPAGE" ] && ARGS+=(--homepage "$HOMEPAGE")
+          pnpm run ingest:source "${ARGS[@]}"
 
           CHANGED_FILE=$(git status --porcelain plugins/ | awk '{print $2}' | head -n1)
           META=$(node -e '
@@ -133,13 +100,6 @@ jobs:
           echo "version=$(node -e 'console.log(JSON.parse(process.argv[1]).version)' "$META")" >> "$GITHUB_OUTPUT"
           echo "sha256=$(node -e 'console.log(JSON.parse(process.argv[1]).sha256)' "$META")" >> "$GITHUB_OUTPUT"
           echo "size=$(node -e 'console.log(JSON.parse(process.argv[1]).size)' "$META")" >> "$GITHUB_OUTPUT"
-          if [ "${GITHUB_EVENT_NAME}" = "repository_dispatch" ] \
-            && [ "$REPOSITORY" = "Youwenqwq/orahako-plugins" ] \
-            && [[ "$ZIP_URL" == "https://github.com/Youwenqwq/orahako-plugins/releases/download/"* ]]; then
-            echo "trusted_official=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "trusted_official=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Generate plugin index
         run: pnpm run generate
@@ -154,13 +114,13 @@ jobs:
           commit-message: "release: ${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}"
           title: "release: ${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}"
           body: |
-            Automated registry release for `${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}` (metadata-only; artifacts publish to GitHub Immutable Releases + Cloudflare R2 on merge).
+            Automated registry release for `${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}` (built from source; artifacts publish to GitHub Immutable Releases + Cloudflare R2 on merge).
 
             - **Size**: `${{ steps.prepare.outputs.size }}` bytes
             - **SHA-256**: `${{ steps.prepare.outputs.sha256 }}`
 
-      - name: Enable auto-merge for official plugin releases
-        if: steps.prepare.outputs.trusted_official == 'true' && steps.create-pr.outputs.pull-request-number != ''
+      - name: Enable auto-merge for repository_dispatch releases
+        if: github.event_name == 'repository_dispatch' && steps.create-pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
           PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}

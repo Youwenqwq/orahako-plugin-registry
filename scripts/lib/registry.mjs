@@ -238,17 +238,9 @@ export function validatePluginMetadata(raw, fileName, issues) {
     issues.push(`${where}: "${OFFICIAL_ID_PREFIX}*" plugin IDs are reserved for ${OFFICIAL_REPOSITORY}`)
   }
 
-  if (isOfficialRepo) {
-    if (
-      !isNonEmptyString(raw.sourcePath) ||
-      !isSafePackagePath(raw.sourcePath) ||
-      !raw.sourcePath.startsWith("plugins/")
-    ) {
-      issues.push(`${where}: ${OFFICIAL_REPOSITORY} plugin sourcePath must be a safe path under plugins/`)
-    }
-  } else if (isNonEmptyString(raw.repository) && GITHUB_REPO_PATTERN.test(raw.repository)) {
-    if (!isHttpsUrl(raw.homepage)) {
-      issues.push(`${where}: external repository plugin must declare an absolute https homepage URL`)
+  if (isNonEmptyString(raw.repository) && GITHUB_REPO_PATTERN.test(raw.repository)) {
+    if (!isOfficialRepo && !isHttpsUrl(raw.homepage)) {
+      issues.push(`${where}: plugin must declare an absolute https homepage URL`)
     }
     if (raw.sourcePath !== undefined && !isSafePackagePath(raw.sourcePath)) {
       issues.push(`${where}: sourcePath must be a safe package-relative path when present`)
@@ -438,17 +430,8 @@ function validateReleaseMetadata(raw, pluginId, repository, where, issues) {
       issues.push(`${where}: sourceRef must be a valid git ref or commit SHA when present`)
     }
   }
-  if (raw.sourceZipUrl !== undefined) {
-    const officialReleasePrefix = `https://github.com/${OFFICIAL_REPOSITORY}/releases/download/`
-    if (!isHttpsUrl(raw.sourceZipUrl)) {
-      issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
-    } else if (repository !== OFFICIAL_REPOSITORY) {
-      issues.push(
-        `${where}: external repository plugins cannot use sourceZipUrl; provide sourceRef for reproducible source builds`
-      )
-    } else if (!raw.sourceZipUrl.startsWith(officialReleasePrefix)) {
-      issues.push(`${where}: ${OFFICIAL_REPOSITORY} sourceZipUrl must start with ${officialReleasePrefix}`)
-    }
+  if (raw.sourceZipUrl !== undefined && !isHttpsUrl(raw.sourceZipUrl)) {
+    issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
   }
 
   let sha256

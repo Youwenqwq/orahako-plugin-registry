@@ -197,14 +197,14 @@ test("validatePluginMetadata enforces repository provenance rules independently 
       repository: "someone/external-repo",
       versions: [
         makeRelease("example.demo", "1.0.0", {
-          sourceZipUrl: "https://github.com/someone/external-repo/releases/download/v1/demo.zip",
+          sourceZipUrl: "not-a-https-url",
         }),
       ],
     }),
     "example.demo.json",
     zipIssues
   )
-  assert.ok(zipIssues.some((m) => m.includes("cannot use sourceZipUrl")))
+  assert.ok(zipIssues.some((m) => m.includes("sourceZipUrl must be an absolute https URL")))
 })
 
 test("buildIndex builds current repository plugins cleanly with verified trust", () => {

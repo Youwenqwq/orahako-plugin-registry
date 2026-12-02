@@ -66,9 +66,6 @@ async function resolveArchiveBytes({ plugin, release, rawPlugin, rawRelease, rel
   if (releaseExists) {
     return downloadArchiveBytes(githubReleaseArchiveUrl(plugin.id, release.version), label)
   }
-  if (rawRelease.sourceZipUrl) {
-    return downloadArchiveBytes(rawRelease.sourceZipUrl, label)
-  }
   if (rawRelease.sourceRef && rawPlugin.repository) {
     return buildPluginArchiveFromSource({
       repository: rawPlugin.repository,

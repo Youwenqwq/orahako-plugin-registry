@@ -56,22 +56,24 @@ async function resolveBytesForValidation({ plugin, release, rawPlugin, rawReleas
     return { bytes: new Uint8Array(fs.readFileSync(localPath)), source: `local:dist/${releaseArtifactPath(plugin.id, release.version)}` }
   }
   if (isNew) {
-    if (rawRelease.sourceZipUrl) {
-      return {
-        bytes: await downloadArchiveBytes(rawRelease.sourceZipUrl, label),
-        source: `sourceZipUrl:${rawRelease.sourceZipUrl}`,
-      }
+    if (rawRelease.sourceZipUrl !== undefined) {
+      throw new Error(
+        `${label}: new releases cannot use sourceZipUrl; provide repository + sourceRef for reproducible source builds`
+      )
     }
-    if (rawRelease.sourceRef && rawPlugin.repository) {
-      return {
-        bytes: buildPluginArchiveFromSource({
-          repository: rawPlugin.repository,
-          sourceRef: rawRelease.sourceRef,
-          sourcePath: rawPlugin.sourcePath,
-          label,
-        }),
-        source: `sourceBuild:${rawPlugin.repository}@${rawRelease.sourceRef}`,
-      }
+    if (!rawRelease.sourceRef || !rawPlugin.repository) {
+      throw new Error(
+        `${label}: new releases must provide repository and sourceRef for reproducible source builds`
+      )
+    }
+    return {
+      bytes: buildPluginArchiveFromSource({
+        repository: rawPlugin.repository,
+        sourceRef: rawRelease.sourceRef,
+        sourcePath: rawPlugin.sourcePath,
+        label,
+      }),
+      source: `sourceBuild:${rawPlugin.repository}@${rawRelease.sourceRef}`,
     }
   }
   // Already published release: verify live R2 URL (or GitHub Immutable Release archive).
