@@ -88,8 +88,9 @@ async function resolveBytesForValidation({ plugin, release, rawPlugin, rawReleas
 }
 
 async function main() {
+  const argv = process.argv[2] === "--" ? process.argv.slice(3) : process.argv.slice(2)
   const { values } = parseArgs({
-    args: process.argv.slice(2),
+    args: argv,
     options: {
       base: { type: "string" },
       "changed-only": { type: "boolean", default: false },
