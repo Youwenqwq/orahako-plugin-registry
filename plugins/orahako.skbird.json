@@ -13,6 +13,38 @@
   "order": 5,
   "versions": [
     {
+      "version": "1.1.2",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0",
+      "nativeCapabilities": [
+        "native.files@1"
+      ],
+      "hosts": [
+        "api.app.zanao.com",
+        "b1.cdn.zanao.com",
+        "thirdwx.qlogo.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "http",
+        "storage",
+        "native"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/orahako.skbird/1.1.2.zip",
+      "sha256": "7d0d9d2556cba11c80775c76a4ff9b14bd0e887d3a840fa27f70b0cc02fecdf6",
+      "size": 26071,
+      "publishedAt": "2026-12-02T18:21:54Z",
+      "sourceRef": "orahako.skbird@1.1.2",
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/orahako.skbird@1.1.2/orahako.skbird-1.1.2.zip"
+    },
+    {
       "version": "1.1.1",
       "apiVersion": 1,
       "minAppVersion": "0.15.0",
