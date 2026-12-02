@@ -31,7 +31,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.material-expressive/1.0.9.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.material-expressive/1.0.9.zip",
       "sha256": "85d2faee5fd18b738c74a51f5297010d114f4b235b9b6895d6e4cd5d75c7d261",
       "size": 98685,
       "publishedAt": "2026-11-29T05:08:46Z",

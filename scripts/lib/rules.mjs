@@ -11,13 +11,17 @@ import semver from "semver"
 export const SCHEMA_VERSION = 1
 export const PLUGIN_API_VERSION = 1
 export const OFFICIAL_REPOSITORY = "Youwenqwq/orahako-official-plugins"
+export const REGISTRY_REPOSITORY = "Youwenqwq/orahako-plugin-registry"
 export const TRUST_LEVELS = ["official", "community"]
 export const OFFICIAL_ID_PREFIX = "orahako."
 export const GITHUB_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
+export const SOURCE_REF_PATTERN = /^[A-Za-z0-9._/@+-]{1,128}$/
 export const PLATFORMS = ["web", "android"]
 export const FORM_FACTORS = ["desktop", "mobile"]
-export const DISTRIBUTION_BASE_URL =
-  "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist"
+export const DISTRIBUTION_BASE_URL = (
+  process.env.DISTRIBUTION_BASE_URL || "https://orahako-cdn.uwen.me"
+).replace(/\/+$/, "")
+export const GITHUB_RELEASE_BASE_URL = `https://github.com/${REGISTRY_REPOSITORY}/releases/download`
 export const MARKET_INDEX_URL =
   "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json"
 
@@ -25,12 +29,26 @@ export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)*$/
 export const ISO_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 export const SHA256_PATTERN = /^[a-f0-9]{64}$/
 
+export function releaseTag(pluginId, version) {
+  return `${pluginId}@${version}`
+}
+
+export function releaseAssetName(pluginId, version) {
+  return `${pluginId}-${version}.zip`
+}
+
 export function releaseArtifactPath(pluginId, version) {
   return `plugins/${pluginId}/${version}.zip`
 }
 
 export function expectedZipUrl(pluginId, version) {
   return `${DISTRIBUTION_BASE_URL}/${releaseArtifactPath(pluginId, version)}`
+}
+
+export function githubReleaseArchiveUrl(pluginId, version) {
+  const tag = encodeURIComponent(releaseTag(pluginId, version))
+  const asset = encodeURIComponent(releaseAssetName(pluginId, version))
+  return `${GITHUB_RELEASE_BASE_URL}/${tag}/${asset}`
 }
 /**
  * Versioned runtime capability references such as `native.geolocation@1`.

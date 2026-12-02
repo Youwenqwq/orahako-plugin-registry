@@ -33,7 +33,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/ysu.library-seat/1.0.1.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/ysu.library-seat/1.0.1.zip",
       "sha256": "379812cc7f2d309d34de300b4ae006366948ff912f7083a8cdba51f2b702c2b9",
       "size": 33599,
       "publishedAt": "2026-12-01T11:42:24Z"
@@ -60,7 +60,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/ysu.library-seat/1.0.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/ysu.library-seat/1.0.0.zip",
       "sha256": "766abb00dcc640a9b9e252dd1d8dcb610d80f4527371a20eb213ed84f24e3991",
       "size": 33579,
       "publishedAt": "2026-12-01T10:01:00Z"

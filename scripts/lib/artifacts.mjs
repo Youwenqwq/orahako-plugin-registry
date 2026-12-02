@@ -1,12 +1,25 @@
 import crypto from "node:crypto"
-import { unzipSync } from "fflate"
+import { unzipSync, zipSync } from "fflate"
 import semver from "semver"
 import { isNonEmptyString, isPlainObject, isSafePackagePath } from "./rules.mjs"
 
-export const MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
-const MAX_TOTAL_BYTES = 32 * 1024 * 1024
+export const MAX_ARCHIVE_BYTES = 5 * 1024 * 1024
+const MAX_TOTAL_BYTES = 24 * 1024 * 1024
 const MAX_FILES = 512
 const MAX_MANIFEST_BYTES = 64 * 1024
+
+/**
+ * Re-pack a ZIP archive deterministically (sorted entry paths, fixed epoch
+ * mtime) so source builds produce reproducible SHA-256 digests across runs.
+ */
+export function canonicalizeArchive(bytes, label = "archive") {
+  const files = extractArchive(bytes, label)
+  const ordered = {}
+  for (const filePath of [...files.keys()].sort()) {
+    ordered[filePath] = [files.get(filePath), { level: 9, mtime: new Date(0) }]
+  }
+  return zipSync(ordered)
+}
 
 /**
  * Inspect a plugin archive: check size limits, compute SHA-256, extract files,

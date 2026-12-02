@@ -12,6 +12,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     concurrency:
       group: registry-${{ github.ref }}
       cancel-in-progress: true
@@ -37,12 +40,23 @@ jobs:
       - name: Generate plugin index
         run: pnpm run generate
 
-      - name: Validate committed artifacts
-        run: pnpm run validate
-
       - name: Verify published releases remain immutable
         if: github.event_name == 'pull_request'
         run: pnpm run check:immutable "origin/${{ github.base_ref }}"
+
+      - name: Validate release artifacts (PR)
+        if: github.event_name == 'pull_request'
+        run: pnpm run validate -- --base "origin/${{ github.base_ref }}" --changed-only --audit-report /tmp/audit-report.md
+
+      - name: Post PR audit summary
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -f /tmp/audit-report.md ]; then
+            gh pr comment "$PR_NUMBER" --body-file /tmp/audit-report.md
+          fi
 
       - name: Upload plugin index
         uses: actions/upload-artifact@v7
@@ -76,6 +90,15 @@ jobs:
 
       - name: Install pnpm dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Publish missing artifacts to GitHub Immutable Releases and Cloudflare R2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: pnpm run publish:artifacts
 
       - name: Generate plugin index
         run: pnpm run generate

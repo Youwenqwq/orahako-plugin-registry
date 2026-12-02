@@ -13,6 +13,9 @@
     "generate": "node scripts/generate.mjs",
     "sync:index": "node scripts/sync-index.mjs",
     "ingest": "node scripts/ingest.mjs",
+    "ingest:source": "node scripts/ingest-source.mjs",
+    "publish:artifacts": "node scripts/publish-artifacts.mjs",
+    "migrate:r2": "node scripts/migrate-to-r2.mjs",
     "validate": "node scripts/validate-artifacts.mjs",
     "check:immutable": "node scripts/check-immutability.mjs"
   },

@@ -29,7 +29,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/ysu.meter/1.0.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/ysu.meter/1.0.0.zip",
       "sha256": "6ca5d1257f9aa19590c3daa6de152444ce11160862a0be3b166fc6444c744181",
       "size": 10748,
       "publishedAt": "2026-12-01T17:08:46Z"

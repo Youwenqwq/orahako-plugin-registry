@@ -37,7 +37,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/orahako.skbird/1.1.1.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/orahako.skbird/1.1.1.zip",
       "sha256": "c280dcfabd4704d52e196adda9acae69befc1455caec2af32bf5d3d6c21f4196",
       "size": 26163,
       "publishedAt": "2026-12-01T07:59:09Z"
@@ -62,7 +62,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/orahako.skbird/1.1.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/orahako.skbird/1.1.0.zip",
       "sha256": "38b213a2b55b8f363a936014a698e44768fc694baf23d867977531922ed9a743",
       "size": 26331,
       "publishedAt": "2026-12-01T06:30:27Z"
@@ -87,7 +87,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/orahako.skbird/1.0.1.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/orahako.skbird/1.0.1.zip",
       "sha256": "fc6ebdcc551961de4106a92dcc3c34697ff3d28d64965de19e3cb2797812c4b2",
       "size": 23325,
       "publishedAt": "2026-11-25T14:13:24Z",
@@ -113,7 +113,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/orahako.skbird/1.0.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/orahako.skbird/1.0.0.zip",
       "sha256": "95f7eaaf562daf9d213833be23d2c9598cd5bd7cdf2a4804135160ef7d02df49",
       "size": 22938,
       "publishedAt": "2026-11-24T02:35:00Z",

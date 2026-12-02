@@ -23,7 +23,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.theme.yuna/1.2.2.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.theme.yuna/1.2.2.zip",
       "sha256": "ebe64642dad4a1dd1a139794af43719eb2cfcfb2a9ce8bec519f37dab771951b",
       "size": 92538,
       "publishedAt": "2026-11-27T14:42:41Z",
@@ -40,7 +40,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.theme.yuna/1.2.1.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.theme.yuna/1.2.1.zip",
       "sha256": "ed5b5de32b869a5f4529e5bbc1bc17fe57e46d5c932d34ca978752bf8a440cd8",
       "size": 92346,
       "publishedAt": "2026-11-27T14:37:53Z",
@@ -57,7 +57,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.theme.yuna/1.2.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.theme.yuna/1.2.0.zip",
       "sha256": "5f55a5e1a393adc49889dc66350a583a51f6269b4e0964e7ade607dad2847547",
       "size": 92245,
       "publishedAt": "2026-11-27T13:52:47Z",
@@ -74,7 +74,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.theme.yuna/1.1.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.theme.yuna/1.1.0.zip",
       "sha256": "005a0c227ac66665d33afa761a08ac129b68eb2d0161bfbff15a0ed825bfe0af",
       "size": 90030,
       "publishedAt": "2026-11-27T13:00:29Z",
@@ -92,7 +92,7 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/community.theme.yuna/1.0.0.zip",
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.theme.yuna/1.0.0.zip",
       "sha256": "1283f34a0927fb37cc2a9735942f75ba0071c89cd0cc52204e5ca358fa45f3cf",
       "size": 88910,
       "publishedAt": "2026-11-24T02:35:00Z",

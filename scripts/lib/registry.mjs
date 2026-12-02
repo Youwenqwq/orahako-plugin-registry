@@ -13,6 +13,7 @@ import {
   RegistryError,
   SCHEMA_VERSION,
   SHA256_PATTERN,
+  SOURCE_REF_PATTERN,
   TRUST_LEVELS,
   isHttpsUrl,
   isIsoTimestamp,
@@ -64,6 +65,8 @@ const RELEASE_FIELDS = new Set([
   "size",
   "publishedAt",
   "changelog",
+  "sourceRef",
+  "sourceZipUrl",
 ])
 const BUNDLE_FIELDS = new Set(["id", "name", "schoolId", "pluginIds"])
 
@@ -130,6 +133,26 @@ function readJsonFile(file, label, issues) {
     issues.push(`${label}: invalid JSON (${error instanceof Error ? error.message : String(error)})`)
     return undefined
   }
+}
+
+/**
+ * Load raw plugin metadata files (`plugins/*.json`) with internal provenance
+ * fields (`repository`, `sourcePath`, `sourceRef`, `sourceZipUrl`) intact.
+ */
+export function loadRawPlugins() {
+  const issues = []
+  const entries = fs.readdirSync(PLUGINS_DIR, { withFileTypes: true })
+  const files = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => entry.name)
+    .sort()
+  const rawPlugins = []
+  for (const fileName of files) {
+    const raw = readJsonFile(path.join(PLUGINS_DIR, fileName), `plugins/${fileName}`, issues)
+    if (raw !== undefined) rawPlugins.push(raw)
+  }
+  if (issues.length > 0) throw new RegistryError(issues)
+  return rawPlugins
 }
 
 function loadPlugins(issues) {
@@ -216,6 +239,9 @@ function validatePluginMetadata(raw, fileName, issues) {
   } else if (raw.trust === "community") {
     if (!isNonEmptyString(raw.repository) || !GITHUB_REPO_PATTERN.test(raw.repository)) {
       issues.push(`${where}: community plugin repository must be a GitHub "owner/repo" slug`)
+    }
+    if (!isHttpsUrl(raw.homepage)) {
+      issues.push(`${where}: community plugin must declare an absolute https homepage URL`)
     }
     if (raw.sourcePath !== undefined && !isSafePackagePath(raw.sourcePath)) {
       issues.push(`${where}: sourcePath must be a safe package-relative path when present`)
@@ -396,6 +422,15 @@ function validateReleaseMetadata(raw, pluginId, where, issues) {
       issues.push(`${where}: zipUrl must be ${expected}`)
     }
     zipUrl = raw.zipUrl
+  }
+
+  if (raw.sourceRef !== undefined) {
+    if (!isNonEmptyString(raw.sourceRef) || !SOURCE_REF_PATTERN.test(raw.sourceRef)) {
+      issues.push(`${where}: sourceRef must be a valid git ref or commit SHA when present`)
+    }
+  }
+  if (raw.sourceZipUrl !== undefined && !isHttpsUrl(raw.sourceZipUrl)) {
+    issues.push(`${where}: sourceZipUrl must be an absolute https URL when present`)
   }
 
   let sha256

@@ -1,8 +1,9 @@
 name: Ingest Plugin Release
 
 # Triggered automatically by Youwenqwq/orahako-official-plugins on tag release,
-# or manually via workflow_dispatch. Downloads the built ZIP, verifies SHA-256,
-# runs `pnpm run ingest` + `pnpm run validate`, and opens a reviewed PR.
+# or manually via workflow_dispatch (supporting both prebuilt zip_url and
+# declarative source builds via repository + source_ref).
+# Opens a reviewed metadata-only PR (no binary ZIP committed to Git).
 on:
   repository_dispatch:
     types:
@@ -10,16 +11,22 @@ on:
   workflow_dispatch:
     inputs:
       zip_url:
-        description: "Direct HTTPS URL to the built plugin ZIP"
-        required: true
+        description: "Direct HTTPS URL to a built plugin ZIP (omit when building from source_ref)"
+        required: false
+        default: ""
         type: string
       repository:
-        description: "Source GitHub repository slug (e.g. Youwenqwq/orahako-official-plugins)"
+        description: "Source GitHub repository slug (e.g. kindness314/HYS_kindness)"
+        required: false
+        default: ""
+        type: string
+      source_ref:
+        description: "Pinned git commit SHA or tag in repository (required when zip_url is omitted)"
         required: false
         default: ""
         type: string
       source_path:
-        description: "Source directory in orahako-official-plugins (e.g. plugins/shell-win98)"
+        description: "Source directory inside repository (e.g. plugins/ecard)"
         required: false
         default: ""
         type: string
@@ -38,18 +45,23 @@ on:
         required: false
         default: ""
         type: string
+      homepage:
+        description: "Optional HTTPS homepage URL"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: ingest-${{ github.event.client_payload.tag || inputs.zip_url }}
+  group: ingest-${{ github.event.client_payload.tag || inputs.zip_url || inputs.source_ref }}
   cancel-in-progress: false
 
 jobs:
   ingest:
-    name: Ingest ZIP and open PR
+    name: Prepare metadata PR
     runs-on: ubuntu-latest
     steps:
       - name: Checkout registry
@@ -67,77 +79,74 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Download and verify plugin ZIP
-        id: download
+      - name: Prepare release metadata (prebuilt ZIP or source build)
+        id: prepare
         env:
           ZIP_URL: ${{ github.event.client_payload.zip_url || inputs.zip_url }}
           EXPECTED_SHA256: ${{ github.event.client_payload.sha256 || inputs.sha256 }}
-        run: |
-          set -euo pipefail
-          TMP_ZIP="/tmp/plugin-release.zip"
-          curl -fsSL --retry 3 --retry-delay 2 "$ZIP_URL" -o "$TMP_ZIP"
-          ACTUAL_SHA256=$(sha256sum "$TMP_ZIP" | awk '{print $1}')
-          SIZE=$(wc -c < "$TMP_ZIP" | tr -d ' ')
-
-          if [ -n "$EXPECTED_SHA256" ] && [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
-            echo "::error::SHA-256 mismatch: expected ${EXPECTED_SHA256}, got ${ACTUAL_SHA256}"
-            exit 1
-          fi
-
-          META=$(node -e '
-            import("node:fs").then(async ({ readFileSync }) => {
-              const { unzipSync, strFromU8 } = await import("fflate")
-              const files = unzipSync(readFileSync("/tmp/plugin-release.zip"))
-              const manifest = JSON.parse(strFromU8(files["manifest.json"]))
-              console.log(JSON.stringify({ id: manifest.id, version: manifest.version }))
-            })
-          ')
-          PLUGIN_ID=$(node -e 'console.log(JSON.parse(process.argv[1]).id)' "$META")
-          VERSION=$(node -e 'console.log(JSON.parse(process.argv[1]).version)' "$META")
-
-          echo "zip_path=${TMP_ZIP}" >> "$GITHUB_OUTPUT"
-          echo "sha256=${ACTUAL_SHA256}" >> "$GITHUB_OUTPUT"
-          echo "size=${SIZE}" >> "$GITHUB_OUTPUT"
-          echo "plugin_id=${PLUGIN_ID}" >> "$GITHUB_OUTPUT"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
-      - name: Ingest plugin into registry and validate
-        env:
-          ZIP_PATH: ${{ steps.download.outputs.zip_path }}
           REPOSITORY: ${{ github.event.client_payload.repository || inputs.repository }}
+          SOURCE_REF: ${{ github.event.client_payload.tag || inputs.source_ref }}
           SOURCE_PATH: ${{ github.event.client_payload.source_path || inputs.source_path }}
           CHANGELOG: ${{ github.event.client_payload.changelog || inputs.changelog }}
           PLATFORMS: ${{ github.event.client_payload.platforms || inputs.platforms }}
+          HOMEPAGE: ${{ inputs.homepage }}
         run: |
           set -euo pipefail
-          ARGS=("$ZIP_PATH")
-          if [ -n "$REPOSITORY" ]; then
-            ARGS+=(--repository "$REPOSITORY")
+          if [ -n "$ZIP_URL" ]; then
+            TMP_ZIP="/tmp/plugin-release.zip"
+            curl -fsSL --retry 3 --retry-delay 2 "$ZIP_URL" -o "$TMP_ZIP"
+            ACTUAL_SHA256=$(sha256sum "$TMP_ZIP" | awk '{print $1}')
+            SIZE=$(wc -c < "$TMP_ZIP" | tr -d ' ')
+            if [ -n "$EXPECTED_SHA256" ] && [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+              echo "::error::SHA-256 mismatch: expected ${EXPECTED_SHA256}, got ${ACTUAL_SHA256}"
+              exit 1
+            fi
+            ARGS=("$TMP_ZIP" --source-zip-url "$ZIP_URL")
+            [ -n "$REPOSITORY" ] && ARGS+=(--repository "$REPOSITORY")
+            [ -n "$SOURCE_REF" ] && ARGS+=(--source-ref "$SOURCE_REF")
+            [ -n "$SOURCE_PATH" ] && ARGS+=(--source-path "$SOURCE_PATH")
+            [ -n "$CHANGELOG" ] && ARGS+=(--changelog "$CHANGELOG")
+            [ -n "$PLATFORMS" ] && ARGS+=(--platforms "$PLATFORMS")
+            [ -n "$HOMEPAGE" ] && ARGS+=(--homepage "$HOMEPAGE")
+            pnpm run ingest "${ARGS[@]}"
+          else
+            if [ -z "$REPOSITORY" ] || [ -z "$SOURCE_REF" ]; then
+              echo "::error::Either zip_url or (repository + source_ref) must be provided"
+              exit 1
+            fi
+            ARGS=(--repository "$REPOSITORY" --ref "$SOURCE_REF")
+            [ -n "$SOURCE_PATH" ] && ARGS+=(--source-path "$SOURCE_PATH")
+            [ -n "$CHANGELOG" ] && ARGS+=(--changelog "$CHANGELOG")
+            [ -n "$PLATFORMS" ] && ARGS+=(--platforms "$PLATFORMS")
+            [ -n "$HOMEPAGE" ] && ARGS+=(--homepage "$HOMEPAGE")
+            pnpm run ingest:source "${ARGS[@]}"
           fi
-          if [ -n "$SOURCE_PATH" ]; then
-            ARGS+=(--source-path "$SOURCE_PATH")
-          fi
-          if [ -n "$CHANGELOG" ]; then
-            ARGS+=(--changelog "$CHANGELOG")
-          fi
-          if [ -n "$PLATFORMS" ]; then
-            ARGS+=(--platforms "$PLATFORMS")
-          fi
-          pnpm run ingest "${ARGS[@]}"
-          pnpm run validate
+
+          CHANGED_FILE=$(git status --porcelain plugins/ | awk '{print $2}' | head -n1)
+          META=$(node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const r = p.versions[0];
+            console.log(JSON.stringify({ id: p.id, version: r.version, sha256: r.sha256, size: r.size }));
+          ' "$CHANGED_FILE")
+          echo "plugin_id=$(node -e 'console.log(JSON.parse(process.argv[1]).id)' "$META")" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -e 'console.log(JSON.parse(process.argv[1]).version)' "$META")" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(node -e 'console.log(JSON.parse(process.argv[1]).sha256)' "$META")" >> "$GITHUB_OUTPUT"
+          echo "size=$(node -e 'console.log(JSON.parse(process.argv[1]).size)' "$META")" >> "$GITHUB_OUTPUT"
+
+      - name: Generate plugin index
+        run: pnpm run generate
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: release/${{ steps.download.outputs.plugin_id }}-${{ steps.download.outputs.version }}
+          branch: release/${{ steps.prepare.outputs.plugin_id }}-${{ steps.prepare.outputs.version }}
           delete-branch: true
-          commit-message: "release: ${{ steps.download.outputs.plugin_id }}@${{ steps.download.outputs.version }}"
-          title: "release: ${{ steps.download.outputs.plugin_id }}@${{ steps.download.outputs.version }}"
+          commit-message: "release: ${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}"
+          title: "release: ${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}"
           body: |
-            Automated registry ingest for `${{ steps.download.outputs.plugin_id }}@${{ steps.download.outputs.version }}`.
+            Automated registry release for `${{ steps.prepare.outputs.plugin_id }}@${{ steps.prepare.outputs.version }}` (metadata-only; artifacts publish to GitHub Immutable Releases + Cloudflare R2 on merge).
 
-            - **Source ZIP**: ${{ github.event.client_payload.zip_url || inputs.zip_url }}
-            - **Size**: `${{ steps.download.outputs.size }}` bytes
-            - **SHA-256**: `${{ steps.download.outputs.sha256 }}`
-            - **Validation**: `pnpm run validate` passed
+            - **Size**: `${{ steps.prepare.outputs.size }}` bytes
+            - **SHA-256**: `${{ steps.prepare.outputs.sha256 }}`

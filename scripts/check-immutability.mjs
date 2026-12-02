@@ -61,20 +61,22 @@ function main() {
 
   const failures = []
 
-  // 1. Committed ZIP bytes under dist/plugins/ are immutable once published.
-  const diffOutput = git([
+  // 1. Binary ZIP archives must not be committed under dist/plugins/ on main.
+  const addedZips = git([
     "diff",
     "--name-status",
-    "--diff-filter=MDCR",
+    "--diff-filter=A",
     mergeBase,
     "HEAD",
     "--",
     "dist/plugins/",
   ])
-  if (diffOutput) {
-    for (const line of diffOutput.split("\n")) {
+  if (addedZips) {
+    for (const line of addedZips.split("\n")) {
       if (!line.trim()) continue
-      failures.push(`Published archive cannot be modified or removed: ${line}`)
+      failures.push(
+        `Binary archives must not be committed to Git (hosted via Immutable Releases + R2): ${line}`
+      )
     }
   }
 
@@ -97,6 +99,19 @@ function main() {
       }
       for (const field of IMMUTABLE_RELEASE_FIELDS) {
         if (!stableEqual(baseRelease[field], headRelease[field])) {
+          // Allow the one-time migration of legacy GitHub Raw zipUrls to R2 while
+          // keeping sha256, size, and every other published release field immutable.
+          if (
+            field === "zipUrl" &&
+            typeof baseRelease.zipUrl === "string" &&
+            baseRelease.zipUrl.startsWith(
+              "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/"
+            ) &&
+            typeof headRelease.zipUrl === "string" &&
+            headRelease.zipUrl.startsWith("https://orahako-cdn.uwen.me/")
+          ) {
+            continue
+          }
           failures.push(
             `Published release ${label} mutated immutable field "${field}" (${JSON.stringify(baseRelease[field])} -> ${JSON.stringify(headRelease[field])})`
           )

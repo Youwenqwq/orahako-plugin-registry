@@ -1,9 +1,11 @@
 # Orahako plugin registry
 
-Curated metadata and public distribution bytes for the official Orahako plugin
-marketplace. Clients read a compact index from the Orahako EdgeOne API with
-automatic fallback to GitHub Raw. Every merge to `main` synchronizes the index
-to EdgeOne KV; ZIP bytes remain in this repository.
+Curated metadata and automated immutable distribution for the official Orahako
+plugin marketplace. Clients read a compact index from the Orahako EdgeOne API
+with automatic fallback to GitHub Raw. Every merge to `main` publishes immutable
+ZIP archives to **GitHub Immutable Releases** and **Cloudflare R2**
+(`https://orahako-cdn.uwen.me/plugins/<id>/<version>.zip`), then synchronizes the
+compact index to EdgeOne KV. Binary `.zip` files are never committed to `main`.
 
 Plugin source and build automation live in
 [`Youwenqwq/orahako-official-plugins`](https://github.com/Youwenqwq/orahako-official-plugins).
@@ -16,31 +18,30 @@ the marketplace.
 The committed `main` branch is the release channel:
 
 ```text
-plugins/<plugin-id>.json             Curated display and release metadata
+plugins/<plugin-id>.json             Curated display and release metadata (no binary ZIPs)
 archived/<plugin-id>.json             Hidden plugin metadata excluded from the index
 bundles.json                         Curated school bundles
-dist/plugins/<id>/<version>.zip      Exact installable bytes
 scripts/generate.mjs                 Generate gitignored dist/plugins.json offline
 scripts/sync-index.mjs               Publish a compact index to EdgeOne KV
-scripts/ingest.mjs                   Ingest a built ZIP and update metadata
-scripts/validate-artifacts.mjs       Validate every committed ZIP offline
+scripts/ingest.mjs                   Ingest a built ZIP into metadata (without committing ZIP)
+scripts/ingest-source.mjs            Build from pinned GitHub sourceRef via @orahako/cli
+scripts/publish-artifacts.mjs        Publish missing releases to Immutable Releases + R2
+scripts/validate-artifacts.mjs       Validate release archives & generate PR audit summary
 ```
 
 Public URLs are:
 
 ```text
-index:  https://orahako.welain.com/api/plugins
-mirror: https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json
-ZIP:    https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/<id>/<version>.zip
+index:    https://orahako.welain.com/api/plugins
+mirror:   https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/index/plugins.json
+ZIP (R2): https://orahako-cdn.uwen.me/plugins/<id>/<version>.zip
+Archive:  https://github.com/Youwenqwq/orahako-plugin-registry/releases/download/<id>@<version>/<id>-<version>.zip
 ```
 
-`zipUrl` is an absolute URL generated from the plugin ID and version. The API
-serves the schema-v1 index from EdgeOne KV with `Cache-Control: no-store`; the
-GitHub Raw mirror remains available for fallback. ZIPs deliberately stay in
-this repository and retain immutable URLs. GitHub Raw permits browser
-cross-origin reads; GitHub Release asset downloads are not used because their
-redirect target does not provide the CORS contract required by the Web PWA and
-Capacitor WebView.
+`zipUrl` points to Cloudflare R2 (served with `Access-Control-Allow-Origin: *`
+and `Cache-Control: public, max-age=31536000, immutable`). Every release is also
+archived as a GitHub Immutable Release for public auditability and disaster
+recovery.
 
 Moving metadata into `archived/` hides a plugin from the generated marketplace
 index without deleting its immutable, already published ZIP assets.
@@ -61,7 +62,7 @@ Trust & repository rules:
   with a `sourcePath` under `plugins/`. The `orahako.*` ID prefix is reserved
   exclusively for `official` plugins.
 - `trust: "community"` plugins live in their author's own GitHub repository
-  (`owner/repo`); `sourcePath` is optional.
+  (`owner/repo`) and **must** declare an HTTPS `homepage`; `sourcePath` is optional.
 
 Public plugin fields:
 
@@ -87,8 +88,8 @@ Release fields:
 | `inject`, `provides` | Optional unique root service names |
 | `requires` | Optional plugin ID to SemVer range map |
 | `platforms` | Non-empty subset of `web` and `android` |
-| `zipUrl` | Exact GitHub Raw URL for `dist/plugins/<id>/<version>.zip` |
-| `sha256`, `size` | Exact SHA-256 and byte size of the committed ZIP |
+| `zipUrl` | Cloudflare R2 URL (`https://orahako-cdn.uwen.me/plugins/<id>/<version>.zip`) |
+| `sha256`, `size` | Exact SHA-256 and byte size of the release ZIP |
 | `publishedAt` | ISO-8601 UTC timestamp |
 | `changelog` | Optional non-empty release note |
 
@@ -111,13 +112,38 @@ paths, entry/style/icon presence, API version, plugin identity, size, and hash.
    publishes the compact index to EdgeOne KV. A failed sync fails the workflow
    instead of silently leaving the release channel stale.
 
-### Manual / community Pull Requests
+### Community Pull Requests (declarative source build)
+
+Community plugins do **not** commit `.zip` binaries to Git. Instead:
 
 1. Create a feature branch from `main` (never commit directly to `main`).
-2. Run `pnpm run ingest` with the built ZIP:
+2. Run `pnpm run ingest:source` pointing to a pinned commit SHA or tag in your
+   public GitHub repository:
 
-   ```bash
-   # Updating an existing plugin
+   ```sh
+   pnpm run ingest:source \
+     --repository owner/repo \
+     --ref <commit-sha-or-tag> \
+     --source-path plugins/my-plugin \
+     --changelog "Release notes"
+   ```
+
+   (Alternatively, maintainers can trigger `Ingest Plugin Release` via
+   `workflow_dispatch` with `repository` + `source_ref`.)
+3. Open a Pull Request. CI automatically rebuilds from `sourceRef`, verifies the
+   manifest and SHA-256, checks immutability, and posts a permission diff audit
+   summary (`hosts`, `inject`, `provides`, `nativeCapabilities`).
+4. Once merged to `main`, `registry.yml` automatically publishes the verified
+   ZIP to GitHub Immutable Releases + Cloudflare R2 and syncs the index to
+   EdgeOne KV.
+
+#### Required GitHub Actions Secrets (`orahako-plugin-registry`)
+
+- `REGISTRY_TOKEN` — Bearer token for EdgeOne `PUT /api/plugins`
+- `R2_ENDPOINT` — e.g. `https://<account-id>.r2.cloudflarestorage.com` (or with `/<bucket>`)
+- `R2_BUCKET` — R2 bucket name (e.g. `orahako`; optional if embedded in `R2_ENDPOINT`)
+- `R2_ACCESS_KEY_ID` — Cloudflare R2 S3 API Access Key ID
+- `R2_SECRET_ACCESS_KEY` — Cloudflare R2 S3 API Secret Access Key
    pnpm run ingest ../orahako-official-plugins/artifacts/<id>-<version>.zip \
      --changelog "Release note"
 

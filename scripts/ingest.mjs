@@ -21,17 +21,18 @@ import {
   isHttpsUrl,
   isNonEmptyString,
   isPlainObject,
-  releaseArtifactPath,
   reportError,
 } from "./lib/rules.mjs"
 
 const USAGE = `Usage: pnpm run ingest <path/to/plugin.zip> [options]
 
-Ingest a built API v1 plugin ZIP into the registry: copies the exact bytes to
-dist/plugins/<id>/<version>.zip, updates or creates plugins/<id>.json from the
-ZIP manifest, and validates the registry index and archive.
+Ingest a built API v1 plugin ZIP into registry metadata without committing the
+binary ZIP to Git: updates or creates plugins/<id>.json with R2 zipUrl,
+provenance (sourceRef / sourceZipUrl), and validates the registry index and archive.
 
 Options:
+  --source-ref <ref>       Pinned git commit SHA or tag in the plugin repository
+  --source-zip-url <url>   Direct HTTPS URL of the release ZIP (used by CI on merge)
   --changelog <text>       Release note for this version
   --platforms <a,b>        Comma-separated platforms (default: previous release or web,android)
   --published-at <iso>     ISO-8601 UTC timestamp (default: current UTC time)
@@ -40,7 +41,7 @@ Options:
   --name <text>            Display name (new plugin; default: manifest.name)
   --summary <text>         Short summary (new plugin; default: manifest.description)
   --author <text>          Author name (new plugin; default: manifest.author)
-  --homepage <url>         HTTPS homepage URL (new plugin; default: manifest.homepage)
+  --homepage <url>         HTTPS homepage URL (required for community; default: manifest.homepage or repo URL)
   --categories <a,b>       Comma-separated categories (new plugin; default: manifest.categories or kind)
   --source-path <path>     Source path inside repository (required for official; optional for community)
   --order <int>            Positive display order (new plugin; default: max order + 1)
@@ -54,6 +55,8 @@ function parseCli(argv) {
     args: normalized,
     allowPositionals: true,
     options: {
+      "source-ref": { type: "string" },
+      "source-zip-url": { type: "string" },
       changelog: { type: "string" },
       platforms: { type: "string" },
       "published-at": { type: "string" },
@@ -125,7 +128,10 @@ function nextPluginOrder() {
   return maxOrder + 1
 }
 
-function buildReleaseEntry(manifest, { sha256, size, platforms, publishedAt, changelog }) {
+function buildReleaseEntry(
+  manifest,
+  { sha256, size, platforms, publishedAt, changelog, sourceRef, sourceZipUrl }
+) {
   const release = {
     version: manifest.version,
     apiVersion: manifest.apiVersion,
@@ -159,6 +165,12 @@ function buildReleaseEntry(manifest, { sha256, size, platforms, publishedAt, cha
   if (isNonEmptyString(changelog)) {
     release.changelog = changelog
   }
+  if (isNonEmptyString(sourceRef)) {
+    release.sourceRef = sourceRef
+  }
+  if (isNonEmptyString(sourceZipUrl)) {
+    release.sourceZipUrl = sourceZipUrl
+  }
   return release
 }
 
@@ -190,6 +202,12 @@ function buildNewPluginMetadata(manifest, release, options) {
 
   const repository = inferredRepo ?? (trust === "official" ? OFFICIAL_REPOSITORY : undefined)
   const sourcePath = options["source-path"] ?? inferred.sourcePath
+  const resolvedHomepage =
+    isNonEmptyString(homepage) && isHttpsUrl(homepage)
+      ? homepage
+      : isNonEmptyString(repository)
+        ? `https://github.com/${repository}`
+        : undefined
 
   let order
   if (options.order !== undefined) {
@@ -226,7 +244,7 @@ function buildNewPluginMetadata(manifest, release, options) {
     name,
     summary,
     author,
-    ...(isNonEmptyString(homepage) ? { homepage } : {}),
+    ...(isNonEmptyString(resolvedHomepage) ? { homepage: resolvedHomepage } : {}),
     ...(isNonEmptyString(manifest.icon) ? { icon: manifest.icon } : {}),
     categories,
     repository,
@@ -287,14 +305,6 @@ function main() {
     )
   }
 
-  const artifactRelPath = releaseArtifactPath(manifest.id, manifest.version)
-  const artifactDest = path.join(DIST_DIR, artifactRelPath)
-  if (fs.existsSync(artifactDest)) {
-    throw new Error(
-      `Artifact already exists at dist/${artifactRelPath}; published versions are immutable`
-    )
-  }
-
   const pluginMetaPath = path.join(PLUGINS_DIR, `${manifest.id}.json`)
   const isNewPlugin = !fs.existsSync(pluginMetaPath)
   const existingMeta = isNewPlugin
@@ -315,6 +325,8 @@ function main() {
     platforms,
     publishedAt,
     changelog: options.changelog,
+    sourceRef: options["source-ref"],
+    sourceZipUrl: options["source-zip-url"],
   })
 
   const nextMeta = isNewPlugin
@@ -325,14 +337,12 @@ function main() {
 
   if (options["dry-run"]) {
     console.log(`[dry-run] ${isNewPlugin ? "Create" : "Update"} plugins/${manifest.id}.json`)
-    console.log(`[dry-run] Copy archive -> dist/${artifactRelPath} (${size} bytes, sha256 ${sha256})`)
+    console.log(`[dry-run] Artifact verified (${size} bytes, sha256 ${sha256}; not committed to Git)`)
     console.log(serializeJson(nextMeta))
     return
   }
 
   const previousMetaText = isNewPlugin ? undefined : fs.readFileSync(pluginMetaPath, "utf8")
-  fs.mkdirSync(path.dirname(artifactDest), { recursive: true })
-  fs.writeFileSync(artifactDest, bytes)
   fs.mkdirSync(PLUGINS_DIR, { recursive: true })
   fs.writeFileSync(pluginMetaPath, serializeJson(nextMeta))
 
@@ -341,13 +351,11 @@ function main() {
     console.log(
       `Ingested ${manifest.id}@${manifest.version} (${isNewPlugin ? "new plugin" : "new release"})`
     )
-    console.log(`  artifact: dist/${artifactRelPath} (${size} bytes)`)
+    console.log(`  zipUrl:   ${release.zipUrl}`)
     console.log(`  sha256:   ${sha256}`)
     console.log(`  metadata: plugins/${manifest.id}.json`)
     console.log(`  index:    validated (${index.plugins.length} plugins, updatedAt ${index.updatedAt})`)
   } catch (error) {
-    // Roll back written files so invalid metadata never leaves a partial state.
-    fs.rmSync(artifactDest, { force: true })
     if (previousMetaText === undefined) {
       fs.rmSync(pluginMetaPath, { force: true })
     } else {
