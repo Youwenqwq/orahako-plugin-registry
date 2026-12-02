@@ -12,6 +12,31 @@
   "order": 10,
   "versions": [
     {
+      "version": "1.1.0",
+      "apiVersion": 1,
+      "hosts": [
+        "xqh5.17wanxiao.com"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "storage",
+        "http"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/ysu.meter/1.1.0.zip",
+      "sha256": "5ecca2bbb2ffa384eea0cba09642bdb66deb022209ccfc4382ffc087459209d2",
+      "size": 12076,
+      "publishedAt": "2026-12-02T18:24:01Z",
+      "sourceRef": "ysu.meter@1.1.0",
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/ysu.meter@1.1.0/ysu.meter-1.1.0.zip"
+    },
+    {
       "version": "1.0.0",
       "apiVersion": 1,
       "hosts": [
