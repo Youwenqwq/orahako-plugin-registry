@@ -12,6 +12,35 @@
   "order": 9,
   "versions": [
     {
+      "version": "1.0.2",
+      "apiVersion": 1,
+      "hosts": [
+        "seat.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "storage",
+        "provider",
+        "session"
+      ],
+      "requires": {
+        "ysu.provider": "^1.0.0"
+      },
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/ysu.library-seat/1.0.2.zip",
+      "sha256": "a59acfc06a270a0c1607fbfe58848e244cde9f852dc399cd3fc5d4003f3ea8dc",
+      "size": 33598,
+      "publishedAt": "2026-12-02T18:21:37Z",
+      "sourceRef": "ysu.library-seat@1.0.2",
+      "sourceZipUrl": "https://github.com/Youwenqwq/orahako-official-plugins/releases/download/ysu.library-seat@1.0.2/ysu.library-seat-1.0.2.zip"
+    },
+    {
       "version": "1.0.1",
       "apiVersion": 1,
       "hosts": [
