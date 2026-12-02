@@ -12,11 +12,13 @@ const MAX_MANIFEST_BYTES = 64 * 1024
  * Re-pack a ZIP archive deterministically (sorted entry paths, fixed epoch
  * mtime) so source builds produce reproducible SHA-256 digests across runs.
  */
+const CANONICAL_ZIP_MTIME = new Date(Date.UTC(1980, 0, 1, 0, 0, 0))
+
 export function canonicalizeArchive(bytes, label = "archive") {
   const files = extractArchive(bytes, label)
   const ordered = {}
   for (const filePath of [...files.keys()].sort()) {
-    ordered[filePath] = [files.get(filePath), { level: 9, mtime: new Date(0) }]
+    ordered[filePath] = [files.get(filePath), { level: 9, mtime: CANONICAL_ZIP_MTIME }]
   }
   return zipSync(ordered)
 }

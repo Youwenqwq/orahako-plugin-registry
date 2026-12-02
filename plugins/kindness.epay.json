@@ -1,0 +1,44 @@
+{
+  "id": "kindness.epay",
+  "name": "缴费查询",
+  "summary": "查询燕山大学已缴及待缴费用，打开应用时提醒未缴金额。",
+  "author": "kindness314",
+  "homepage": "https://github.com/kindness314/HYS_kindness",
+  "categories": [
+    "campus"
+  ],
+  "repository": "kindness314/HYS_kindness",
+  "sourcePath": "plugins/epay",
+  "trust": "community",
+  "order": 12,
+  "versions": [
+    {
+      "version": "1.0.1",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.7",
+      "hosts": [
+        "epay.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "storage",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.epay/1.0.1.zip",
+      "sha256": "5a0c7fd970da29ab5ece6903199f1baba9ba54fe1ce00710dfea4d8e5843e0f7",
+      "size": 24903,
+      "publishedAt": "2026-12-02T16:20:25Z",
+      "changelog": "收录社区版燕大缴费查询插件 1.0.1。",
+      "sourceRef": "v1.0.1"
+    }
+  ]
+}

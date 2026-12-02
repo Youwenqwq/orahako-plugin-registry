@@ -38,6 +38,7 @@ function main() {
       changelog: { type: "string" },
       platforms: { type: "string" },
       homepage: { type: "string" },
+      author: { type: "string" },
       categories: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
@@ -75,6 +76,7 @@ function main() {
     if (values.changelog) args.push("--changelog", values.changelog)
     if (values.platforms) args.push("--platforms", values.platforms)
     if (values.homepage) args.push("--homepage", values.homepage)
+    if (values.author) args.push("--author", values.author)
     if (values.categories) args.push("--categories", values.categories)
     if (values["dry-run"]) args.push("--dry-run")
 
