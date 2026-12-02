@@ -16,7 +16,7 @@ on:
         default: ""
         type: string
       repository:
-        description: "Source GitHub repository slug (e.g. kindness314/HYS_kindness)"
+        description: "Source GitHub repository slug (e.g. owner/repo)"
         required: false
         default: ""
         type: string
@@ -26,7 +26,7 @@ on:
         default: ""
         type: string
       source_path:
-        description: "Source directory inside repository (e.g. plugins/ecard)"
+        description: "Source directory inside repository (e.g. plugins/my-plugin)"
         required: false
         default: ""
         type: string
