@@ -1,0 +1,42 @@
+{
+  "id": "kindness.ecard",
+  "name": "一卡通余额",
+  "summary": "校园一卡通余额、卡片状态查询与总览摘要卡片",
+  "author": "kindness314",
+  "homepage": "https://github.com/kindness314/HYS_kindness",
+  "categories": [
+    "campus"
+  ],
+  "repository": "kindness314/HYS_kindness",
+  "sourcePath": "plugins/ecard",
+  "trust": "community",
+  "order": 11,
+  "versions": [
+    {
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.7",
+      "hosts": [
+        "ehall.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/kindness.ecard/1.0.0.zip",
+      "sha256": "c782dce5a8886000bc5ebde66c2bae867313bc17231d058104b231136f60aaa4",
+      "size": 22901,
+      "publishedAt": "2026-12-02T11:32:00Z",
+      "changelog": "首个社区插件版本。"
+    }
+  ]
+}
