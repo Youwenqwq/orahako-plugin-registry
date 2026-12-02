@@ -13,6 +13,33 @@
   "order": 12,
   "versions": [
     {
+      "version": "1.0.1",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.7",
+      "hosts": [
+        "epay.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "storage",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/kindness.epay/1.0.1.zip",
+      "sha256": "d9b2a58d7370115c0d0d3526fa07ab9808ed1fd51c7df493ba019b66bede3763",
+      "size": 24903,
+      "publishedAt": "2026-12-02T13:30:27Z",
+      "changelog": "更新社区插件至 1.0.1。"
+    },
+    {
       "version": "1.0.0",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.7",

@@ -13,6 +13,32 @@
   "order": 11,
   "versions": [
     {
+      "version": "1.0.1",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.7",
+      "hosts": [
+        "ehall.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "i18n",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://raw.githubusercontent.com/Youwenqwq/orahako-plugin-registry/main/dist/plugins/kindness.ecard/1.0.1.zip",
+      "sha256": "14bd55e04ab8eb8e71bc376bbc4a7e33fd79f85aa5502acddf2a3ca86d1215bf",
+      "size": 22981,
+      "publishedAt": "2026-12-02T13:30:26Z",
+      "changelog": "更新社区插件至 1.0.1。"
+    },
+    {
       "version": "1.0.0",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.7",
