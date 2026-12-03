@@ -13,6 +13,33 @@
   "order": 12,
   "versions": [
     {
+      "version": "1.0.4",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.8",
+      "hosts": [
+        "epay.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "slots",
+        "i18n",
+        "storage",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.epay/1.0.4.zip",
+      "sha256": "bf32091b769ce5ada1972fd10fd0efe9e3645b9c638c42d02766aef24c5c9b4c",
+      "size": 28308,
+      "publishedAt": "2026-12-03T10:18:28Z",
+      "changelog": "保留可确认的缴费记录，修复提醒设置迁移和冷却。",
+      "sourceRef": "412087aec5d4bd534be950b0be669b4038381d65"
+    },
+    {
       "version": "1.0.1",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.7",

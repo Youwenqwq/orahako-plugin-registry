@@ -13,6 +13,32 @@
   "order": 11,
   "versions": [
     {
+      "version": "1.0.4",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.8",
+      "hosts": [
+        "ehall.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "router",
+        "i18n",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.ecard/1.0.4.zip",
+      "sha256": "f330d065c5f87be8018e8baea6f782fae145d7096a65dd37d82de3cb94c27404",
+      "size": 23727,
+      "publishedAt": "2026-12-03T10:18:28Z",
+      "changelog": "统一刷新入口，修复余额缓存乱序和 CAS 重新授权。",
+      "sourceRef": "412087aec5d4bd534be950b0be669b4038381d65"
+    },
+    {
       "version": "1.0.1",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.7",
