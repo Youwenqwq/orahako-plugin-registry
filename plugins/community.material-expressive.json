@@ -13,9 +13,9 @@
   "order": 8,
   "versions": [
     {
-      "version": "1.1.0",
+      "version": "1.1.3",
       "apiVersion": 1,
-      "minAppVersion": "0.15.0-canary.3",
+      "minAppVersion": "0.15.0-canary.9",
       "inject": [
         "ui",
         "slots",
@@ -31,12 +31,12 @@
         "web",
         "android"
       ],
-      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.material-expressive/1.1.0.zip",
-      "sha256": "62b9b6ea80c6592989ad67e80364201ce7fc394bd0dc15c11a7c16febcafff8e",
-      "size": 144993,
-      "publishedAt": "2026-12-03T00:58:27Z",
-      "changelog": "更新移动端悬浮底栏与独立搜索入口，新增毛玻璃侧边栏和矢量校园卡，并改进头像、下拉刷新与页面切换动效。",
-      "sourceRef": "ad6766824d1cd6a923e4acf7be420bf1431d31fa"
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.material-expressive/1.1.3.zip",
+      "sha256": "b3cfcc2964a9363d0116fb37d984281add404a6ac6f55d05be809527485d0d9c",
+      "size": 144786,
+      "publishedAt": "2026-12-03T12:23:10Z",
+      "changelog": "适配 v0.15.0-canary.9 与 SDK 0.1.6，统一使用宿主头像、媒体存储和网页触觉，移除底层兼容回退；修复跨学校校园卡、顶栏刷新与移动端布局，并优化成绩分组卡片。",
+      "sourceRef": "c5c6956298222d510e014c094f4ba8aec906a9d4"
     },
     {
       "version": "1.0.9",
