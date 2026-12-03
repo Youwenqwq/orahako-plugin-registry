@@ -33,11 +33,11 @@
         "android"
       ],
       "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.epay/1.0.4.zip",
-      "sha256": "bf32091b769ce5ada1972fd10fd0efe9e3645b9c638c42d02766aef24c5c9b4c",
-      "size": 28308,
+      "sha256": "35e9e1946d8cb348d6d2061dc9e99112b4f2fb8231ccea7865d9417472bfb2ca",
+      "size": 28211,
       "publishedAt": "2026-12-03T10:18:28Z",
-      "changelog": "保留可确认的缴费记录，修复提醒设置迁移和冷却。",
-      "sourceRef": "412087aec5d4bd534be950b0be669b4038381d65"
+      "changelog": "保留可确认的缴费记录，修复提醒冷却，并将设置访问和待展示提醒限制在插件自身范围。",
+      "sourceRef": "4aa80f93c2e6f63486afa62f704da0e799f5abe9"
     },
     {
       "version": "1.0.1",
