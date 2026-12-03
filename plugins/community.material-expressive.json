@@ -13,6 +13,32 @@
   "order": 8,
   "versions": [
     {
+      "version": "1.1.0",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.3",
+      "inject": [
+        "ui",
+        "slots",
+        "router",
+        "navigation",
+        "i18n",
+        "settings",
+        "storage",
+        "native",
+        "packageRuntime"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/community.material-expressive/1.1.0.zip",
+      "sha256": "62b9b6ea80c6592989ad67e80364201ce7fc394bd0dc15c11a7c16febcafff8e",
+      "size": 144993,
+      "publishedAt": "2026-12-03T00:58:27Z",
+      "changelog": "更新移动端悬浮底栏与独立搜索入口，新增毛玻璃侧边栏和矢量校园卡，并改进头像、下拉刷新与页面切换动效。",
+      "sourceRef": "ad6766824d1cd6a923e4acf7be420bf1431d31fa"
+    },
+    {
       "version": "1.0.9",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.3",
