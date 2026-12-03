@@ -86,7 +86,7 @@ Release fields:
 
 | Field | Notes |
 | --- | --- |
-| `version` | SemVer, exactly matching the ZIP manifest |
+| `version` | Stable SemVer (`MAJOR.MINOR.PATCH`), matching the ZIP manifest (prereleases are rejected) |
 | `apiVersion` | Must be `1` |
 | `minAppVersion` | Optional minimum app SemVer |
 | `nativeCapabilities` | Optional unique versioned capability IDs |
@@ -102,6 +102,14 @@ Release fields:
 
 `inject`, `provides`, `requires`, `nativeCapabilities`, and `hosts` must match
 the ZIP manifest.
+
+Versioning convention:
+- The registry only accepts stable SemVer releases (`MAJOR.MINOR.PATCH`); prerelease
+  identifiers (such as `1.0.2-beta.1`) are rejected by CI.
+- For internal iterations and sideload testing, use SemVer prereleases in your source
+  repository, then cut a stable release when submitting to the registry.
+- If a submission skips intermediate version numbers (e.g. `1.0.1` → `1.0.4`), summarize
+  all user-visible changes since the previous registry release in `changelog`.
 
 ## Adding or updating a plugin
 

@@ -205,6 +205,18 @@ test("validatePluginMetadata enforces repository provenance rules independently 
     zipIssues
   )
   assert.ok(zipIssues.some((m) => m.includes('unknown field "sourceZipUrl"')))
+
+  const prereleaseIssues = []
+  validatePluginMetadata(
+    makeRawPlugin({
+      versions: [makeRelease("example.demo", "1.0.2-beta.1")],
+    }),
+    "example.demo.json",
+    prereleaseIssues
+  )
+  assert.ok(
+    prereleaseIssues.some((m) => m.includes("prerelease version 1.0.2-beta.1 is not allowed"))
+  )
 })
 
 test("buildIndex builds current repository plugins cleanly with verified trust", () => {

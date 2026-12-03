@@ -313,6 +313,10 @@ function validateReleaseMetadata(raw, pluginId, repository, where, issues) {
   const version = raw.version
   if (!isNonEmptyString(version) || !semver.valid(version)) {
     issues.push(`${where}: version must be a valid SemVer`)
+  } else if (semver.prerelease(version) !== null) {
+    issues.push(
+      `${where}: prerelease version ${version} is not allowed in the stable registry (use stable MAJOR.MINOR.PATCH)`
+    )
   }
   if (raw.apiVersion !== PLUGIN_API_VERSION) {
     issues.push(`${where}: apiVersion must be ${PLUGIN_API_VERSION}`)

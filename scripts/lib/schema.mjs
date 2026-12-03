@@ -154,6 +154,10 @@ function validateRelease(release, where, pluginId, versions, issues) {
 
   if (!isNonEmptyString(release.version) || !semver.valid(release.version)) {
     issues.push(`${where}: version must be a valid SemVer`)
+  } else if (semver.prerelease(release.version) !== null) {
+    issues.push(
+      `${where}: prerelease version ${release.version} is not allowed in the stable registry (use stable MAJOR.MINOR.PATCH)`
+    )
   } else if (versions.has(release.version)) {
     issues.push(`${where}: duplicate release version ${release.version}`)
   } else {
