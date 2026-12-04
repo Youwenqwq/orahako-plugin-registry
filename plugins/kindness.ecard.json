@@ -13,6 +13,32 @@
   "order": 11,
   "versions": [
     {
+      "version": "1.0.5",
+      "apiVersion": 1,
+      "minAppVersion": "0.15.0-canary.8",
+      "hosts": [
+        "ehall.ysu.edu.cn"
+      ],
+      "inject": [
+        "ui",
+        "router",
+        "i18n",
+        "provider",
+        "session",
+        "query"
+      ],
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "zipUrl": "https://orahako-cdn.uwen.me/plugins/kindness.ecard/1.0.5.zip",
+      "sha256": "2cfe5b5fa504d8bea67fe95470bc72717224f929a35b7ae3cc5b55c7dec2a036",
+      "size": 61536,
+      "publishedAt": "2026-12-04T16:55:18Z",
+      "changelog": "新增燕大校园卡卡面和钱包式详情布局，金额与单位同行显示，按需读取并核对当前账号的学生档案。卡面由 @oaminoac 贡献。",
+      "sourceRef": "32d63ac53266c00644d426a66be4f958979597e4"
+    },
+    {
       "version": "1.0.4",
       "apiVersion": 1,
       "minAppVersion": "0.15.0-canary.8",
